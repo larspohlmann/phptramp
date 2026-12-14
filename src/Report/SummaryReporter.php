@@ -195,9 +195,10 @@ final class SummaryReporter implements Reporter
     private function footer(array $findings): string
     {
         $total = count($findings);
-        $atOrOverLimit = count(
-            array_filter($findings, fn (Finding $finding): bool => $finding->hops >= $this->thresholds->limit),
-        );
+        $atOrOverLimit = count(array_filter(
+            $findings,
+            fn (Finding $finding): bool => $finding->rideAlongHops() >= $this->thresholds->limit,
+        ));
 
         return $total . ' ' . $this->pluralizer->of($total, 'chain') . ' total; '
             . $atOrOverLimit . ' at or over the limit (limit: '

@@ -42,7 +42,7 @@ final class TextReporterTest extends TestCase
               hop 3     Demo\ServiceB::run($config)        src/Demo.php:24→26
               terminal  Demo\Mailer::__construct($config)  src/Demo.php:32  (stored)
 
-            1 finding (limit: 3 hops).
+            1 finding (limit: 3 hops, subject-limit: 8 hops).
 
             TXT;
 
@@ -79,7 +79,7 @@ final class TextReporterTest extends TestCase
               hop 3     Demo\ServiceB::run($config)        src/Demo.php:24→26
               terminal  Demo\Mailer::__construct($config)  src/Demo.php:32  (stored)
 
-            1 finding (limit: 3 hops).
+            1 finding (limit: 3 hops, subject-limit: 8 hops).
 
             TXT;
 
@@ -114,7 +114,7 @@ final class TextReporterTest extends TestCase
               hop 2     Demo\Base::__construct($config)  src/Demo.php:11→13
               terminal  Demo\Mailer::send($config)       src/Demo.php:29  (stored)
 
-            1 finding (limit: 1 hop).
+            1 finding (limit: 1 hop, subject-limit: 8 hops).
 
             TXT;
 
@@ -148,7 +148,7 @@ final class TextReporterTest extends TestCase
               hop 2     Demo\B::step($cfg)  src/B.php:9→11
               note      truncated: 2 implementations
 
-            1 finding (limit: 2 hops).
+            1 finding (limit: 2 hops, subject-limit: 8 hops).
 
             TXT;
 
@@ -170,7 +170,7 @@ final class TextReporterTest extends TestCase
               origin    Demo\A::go($p)    src/A.php:5→7
               terminal  Demo\A::sink($p)  src/A.php:9  (used)
 
-            1 finding (limit: 1 hop).
+            1 finding (limit: 1 hop, subject-limit: 8 hops).
 
             TXT;
 
@@ -195,7 +195,7 @@ final class TextReporterTest extends TestCase
               explain:
                 Demo\A::go: method:step -> Demo\B::step
 
-            1 finding (limit: 1 hop).
+            1 finding (limit: 1 hop, subject-limit: 8 hops).
 
             TXT;
 
@@ -221,7 +221,7 @@ final class TextReporterTest extends TestCase
     public function testEmptyFindingsRendersReassuringLine(): void
     {
         self::assertSame(
-            "No tramp data found (limit: 3 hops).\n",
+            "No tramp data found (limit: 3 hops, subject-limit: 8 hops).\n",
             (new TextReporter(new Thresholds(3, null), new Paths('/nonexistent-root')))->render([]),
         );
     }
@@ -256,7 +256,7 @@ final class TextReporterTest extends TestCase
               hop 2     Demo\B::step($p)  src/B.php:9→11
               terminal  Demo\C::sink($p)  src/C.php:13  (used)
 
-            1 finding (0 errors, 1 warning; limit: 3 hops, warn-limit: 2 hops).
+            1 finding (0 errors, 1 warning; limit: 3 hops, warn-limit: 2 hops, subject-limit: 8 hops).
 
             TXT;
 
@@ -293,7 +293,7 @@ final class TextReporterTest extends TestCase
               origin    Demo\A::go($p)    src/A.php:5→7
               terminal  Demo\A::sink($p)  src/A.php:9  (used)
 
-            1 finding (limit: 1 hop, min-classes: 1 class).
+            1 finding (limit: 1 hop, subject-limit: 8 hops, min-classes: 1 class).
 
             TXT;
 
@@ -365,12 +365,62 @@ final class TextReporterTest extends TestCase
               hop 2     Demo\E::step($q)  src/E.php:9→11
               terminal  Demo\F::sink($q)  src/F.php:13  (used)
 
-            2 findings (1 error, 1 warning; limit: 3 hops, warn-limit: 2 hops).
+            2 findings (1 error, 1 warning; limit: 3 hops, warn-limit: 2 hops, subject-limit: 8 hops).
 
             TXT;
 
         $reporter = new TextReporter(new Thresholds(3, 2), new Paths('/nonexistent-root'));
 
         self::assertSame($expected, $reporter->render([$errorFinding, $warningFinding]));
+    }
+
+    public function testSubjectHopsSplitHeaderAnnotateHopsAndShowSubjectLimit(): void
+    {
+        $chain = [
+            new Hop('Demo\Controller::handle', 'Demo\Controller', 'src/Demo.php', 12, 14, false, 'postUrl'),
+            new Hop('Demo\ServiceA::process', 'Demo\ServiceA', 'src/Demo.php', 18, 20, false, 'postUrl', false, true),
+            new Hop('Demo\ServiceB::run', 'Demo\ServiceB', 'src/Demo.php', 24, 26, false, 'postUrl', false, true),
+            new Hop('Demo\Mailer::send', 'Demo\Mailer', 'src/Demo.php', 32, null, false, 'postUrl'),
+        ];
+        $finding = new Finding(
+            'postUrl',
+            'Demo\Controller::handle',
+            'Demo\Mailer::send',
+            TerminalKind::Used,
+            3,
+            2,
+            $chain,
+            2,
+            [],
+            [],
+        );
+
+        $expected = <<<'TXT'
+            WARNING  $postUrl: 3 pass-through hops (1 ride-along, 2 subject) across 2 classes
+              origin    Demo\Controller::handle($postUrl)  src/Demo.php:12→14
+              hop 2     Demo\ServiceA::process($postUrl)   src/Demo.php:18→20  (subject)
+              hop 3     Demo\ServiceB::run($postUrl)       src/Demo.php:24→26  (subject)
+              terminal  Demo\Mailer::send($postUrl)        src/Demo.php:32  (used)
+
+            1 finding (limit: 0 hops, subject-limit: 3 hops).
+
+            TXT;
+
+        $reporter = new TextReporter(new Thresholds(0, null, 0, 3), new Paths('/nonexistent-root'));
+
+        self::assertSame($expected, $reporter->render([$finding]));
+    }
+
+    public function testFooterOmitsSubjectLimitWhenTierIsOff(): void
+    {
+        $chain = [
+            new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
+            new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 9, null),
+        ];
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, 0, $chain, 1, [], []);
+
+        $reporter = new TextReporter(new Thresholds(1, null, 0, 0), new Paths('/nonexistent-root'));
+
+        self::assertStringEndsWith("1 finding (limit: 1 hop).\n", $reporter->render([$finding]));
     }
 }

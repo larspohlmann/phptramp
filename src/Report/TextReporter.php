@@ -20,6 +20,7 @@ final class TextReporter implements Reporter
     private const MIN_LABEL_WIDTH = 8;
 
     private readonly Pluralizer $pluralizer;
+    private readonly FindingMessage $message;
 
     public function __construct(
         private readonly Thresholds $thresholds,
@@ -27,6 +28,7 @@ final class TextReporter implements Reporter
         private readonly bool $explain = false,
     ) {
         $this->pluralizer = new Pluralizer();
+        $this->message = new FindingMessage();
     }
 
     /**
@@ -132,6 +134,9 @@ final class TextReporter implements Reporter
         if ($hop->viaParent) {
             $parts[] = '(parent)';
         }
+        if ($hop->subject) {
+            $parts[] = '(subject)';
+        }
         if ($hop->changed) {
             $parts[] = '*YOURS*';
         }
@@ -213,9 +218,7 @@ final class TextReporter implements Reporter
     {
         $keyword = $severity === Severity::Warning ? 'WARNING' : 'FINDING';
 
-        return $keyword . '  $' . $finding->param . ': '
-            . $finding->hops . ' pass-through ' . $this->pluralizer->of($finding->hops, 'hop')
-            . ' across ' . $finding->classes . ' ' . $this->pluralizer->of($finding->classes, 'class', 'classes');
+        return $keyword . '  $' . $finding->param . ': ' . $this->message->hopClause($finding);
     }
 
     /**
@@ -239,16 +242,6 @@ final class TextReporter implements Reporter
 
     private function limitClause(): string
     {
-        $clause = 'limit: ' . $this->thresholds->limit . ' ' . $this->pluralizer->of($this->thresholds->limit, 'hop');
-        if ($this->thresholds->warnLimit !== null) {
-            $clause .= ', warn-limit: ' . $this->thresholds->warnLimit
-                . ' ' . $this->pluralizer->of($this->thresholds->warnLimit, 'hop');
-        }
-        if ($this->thresholds->minClasses > 0) {
-            $clause .= ', min-classes: ' . $this->thresholds->minClasses
-                . ' ' . $this->pluralizer->of($this->thresholds->minClasses, 'class', 'classes');
-        }
-
-        return $clause;
+        return (new LimitClause($this->thresholds))->describe();
     }
 }

@@ -77,4 +77,31 @@ final class FindingMessageTest extends TestCase
             (new FindingMessage())->describe($finding),
         );
     }
+
+    public function testHopClauseSplitsWhenSubjectHopsPresent(): void
+    {
+        $finding = new Finding('postUrl', 'Demo\A::go', 'Demo\B::sink', TerminalKind::Used, 3, 2, [], 2, [], []);
+
+        self::assertSame(
+            '3 pass-through hops (1 ride-along, 2 subject) across 2 classes',
+            (new FindingMessage())->hopClause($finding),
+        );
+    }
+
+    public function testHopClauseUnchangedWithoutSubjectHops(): void
+    {
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\B::sink', TerminalKind::Used, 1, 0, [], 1, [], []);
+
+        self::assertSame('1 pass-through hop across 1 class', (new FindingMessage())->hopClause($finding));
+    }
+
+    public function testDescribeCarriesTheSplitClause(): void
+    {
+        $finding = new Finding('postUrl', 'Demo\A::go', 'Demo\B::sink', TerminalKind::Used, 3, 2, [], 2, [], []);
+
+        self::assertSame(
+            '$postUrl: 3 pass-through hops (1 ride-along, 2 subject) across 2 classes (terminal: Demo\B::sink [used])',
+            (new FindingMessage())->describe($finding),
+        );
+    }
 }

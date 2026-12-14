@@ -49,6 +49,7 @@ final class JsonReporterTest extends TestCase
             {
                 "limit": 3,
                 "warnLimit": 2,
+                "subjectLimit": 8,
                 "minClasses": 0,
                 "findings": [
                     {
@@ -125,6 +126,7 @@ final class JsonReporterTest extends TestCase
             {
                 "limit": 1,
                 "warnLimit": null,
+                "subjectLimit": 8,
                 "minClasses": 0,
                 "findings": [
                     {
@@ -196,6 +198,7 @@ final class JsonReporterTest extends TestCase
             {
                 "limit": 3,
                 "warnLimit": 2,
+                "subjectLimit": 8,
                 "minClasses": 0,
                 "findings": [
                     {
@@ -304,6 +307,7 @@ final class JsonReporterTest extends TestCase
             {
                 "limit": 3,
                 "warnLimit": 2,
+                "subjectLimit": 8,
                 "minClasses": 0,
                 "findings": [
                     {
@@ -391,6 +395,7 @@ final class JsonReporterTest extends TestCase
             {
                 "limit": 1,
                 "warnLimit": null,
+                "subjectLimit": 8,
                 "minClasses": 0,
                 "findings": [
                     {
@@ -478,6 +483,7 @@ final class JsonReporterTest extends TestCase
             {
                 "limit": 2,
                 "warnLimit": null,
+                "subjectLimit": 8,
                 "minClasses": 0,
                 "findings": [
                     {
@@ -524,6 +530,7 @@ final class JsonReporterTest extends TestCase
             {
                 "limit": 3,
                 "warnLimit": null,
+                "subjectLimit": 8,
                 "minClasses": 0,
                 "findings": []
             }
@@ -547,6 +554,7 @@ final class JsonReporterTest extends TestCase
             {
                 "limit": 1,
                 "warnLimit": null,
+                "subjectLimit": 8,
                 "minClasses": 2,
                 "findings": []
             }
@@ -556,5 +564,154 @@ final class JsonReporterTest extends TestCase
         $reporter = new JsonReporter(new Thresholds(1, null, 2), $this->paths());
 
         self::assertSame($expected, $reporter->render([$finding]));
+    }
+
+    public function testSubjectFindingEmitsSplitCountsAndKindOnScoringNodes(): void
+    {
+        $chain = [
+            new Hop('Demo\Controller::handle', 'Demo\Controller', 'src/Demo.php', 12, 14, false, 'postUrl'),
+            new Hop('Demo\ServiceA::process', 'Demo\ServiceA', 'src/Demo.php', 18, 20, false, 'postUrl', false, true),
+            new Hop('Demo\ServiceB::run', 'Demo\ServiceB', 'src/Demo.php', 24, 26, false, 'postUrl', false, true),
+            new Hop('Demo\Mailer::send', 'Demo\Mailer', 'src/Demo.php', 32, null, false, 'postUrl'),
+        ];
+        $finding = new Finding(
+            'postUrl',
+            'Demo\Controller::handle',
+            'Demo\Mailer::send',
+            TerminalKind::Used,
+            3,
+            2,
+            $chain,
+            2,
+            [],
+            [],
+        );
+
+        $expected = <<<'JSON'
+            {
+                "limit": 0,
+                "warnLimit": null,
+                "subjectLimit": 3,
+                "minClasses": 0,
+                "findings": [
+                    {
+                        "param": "postUrl",
+                        "severity": "warning",
+                        "origin": "Demo\\Controller::handle",
+                        "terminal": "Demo\\Mailer::send",
+                        "terminalKind": "used",
+                        "hops": 3,
+                        "rideAlongHops": 1,
+                        "subjectHops": 2,
+                        "classes": 2,
+                        "chain": [
+                            {
+                                "method": "Demo\\Controller::handle",
+                                "role": "origin",
+                                "file": "src/Demo.php",
+                                "line": 12,
+                                "forwardLine": 14,
+                                "changed": false,
+                                "kind": "ride-along"
+                            },
+                            {
+                                "method": "Demo\\ServiceA::process",
+                                "role": "hop",
+                                "file": "src/Demo.php",
+                                "line": 18,
+                                "forwardLine": 20,
+                                "changed": false,
+                                "kind": "subject"
+                            },
+                            {
+                                "method": "Demo\\ServiceB::run",
+                                "role": "hop",
+                                "file": "src/Demo.php",
+                                "line": 24,
+                                "forwardLine": 26,
+                                "changed": false,
+                                "kind": "subject"
+                            },
+                            {
+                                "method": "Demo\\Mailer::send",
+                                "role": "terminal",
+                                "file": "src/Demo.php",
+                                "line": 32,
+                                "forwardLine": null,
+                                "changed": false
+                            }
+                        ],
+                        "notes": []
+                    }
+                ]
+            }
+
+            JSON;
+
+        $reporter = new JsonReporter(new Thresholds(0, null, 0, 3), $this->paths(), true);
+
+        self::assertSame($expected, $reporter->render([$finding]));
+    }
+
+    public function testKindFollowsForwardLineWithoutChangedOnly(): void
+    {
+        $chain = [
+            new Hop('Demo\Controller::handle', 'Demo\Controller', 'src/Demo.php', 12, 14, false, 'postUrl'),
+            new Hop('Demo\ServiceA::process', 'Demo\ServiceA', 'src/Demo.php', 18, 20, false, 'postUrl', false, true),
+            new Hop('Demo\ServiceB::run', 'Demo\ServiceB', 'src/Demo.php', 24, 26, false, 'postUrl', false, true),
+            new Hop('Demo\Mailer::send', 'Demo\Mailer', 'src/Demo.php', 32, null, false, 'postUrl'),
+        ];
+        $finding = new Finding(
+            'postUrl',
+            'Demo\Controller::handle',
+            'Demo\Mailer::send',
+            TerminalKind::Used,
+            3,
+            2,
+            $chain,
+            2,
+            [],
+            [],
+        );
+
+        $reporter = new JsonReporter(new Thresholds(0, null, 0, 3), $this->paths());
+
+        self::assertStringContainsString(
+            "\"forwardLine\": 20,\n                    \"kind\": \"subject\"",
+            $reporter->render([$finding]),
+        );
+    }
+
+    public function testViaParentNodeCarriesNoKindInSubjectFinding(): void
+    {
+        $chain = [
+            new Hop('Demo\Sub::__construct', 'Demo\Sub', 'src/Demo.php', 19, 21, false, 'config', true),
+            new Hop('Demo\Base::__construct', 'Demo\Base', 'src/Demo.php', 11, 13, false, 'config', false, true),
+            new Hop('Demo\Mailer::send', 'Demo\Mailer', 'src/Demo.php', 29, null, false, 'config'),
+        ];
+        $finding = new Finding(
+            'config',
+            'Demo\Sub::__construct',
+            'Demo\Mailer::send',
+            TerminalKind::Used,
+            1,
+            1,
+            $chain,
+            2,
+            [],
+            [],
+        );
+
+        $document = json_decode(
+            (new JsonReporter(new Thresholds(0, null, 0, 1), $this->paths()))->render([$finding]),
+            true,
+            512,
+            JSON_THROW_ON_ERROR,
+        );
+
+        self::assertIsArray($document);
+        $kinds = array_column($document['findings'][0]['chain'], 'kind');
+        self::assertSame(['subject'], $kinds);
+        self::assertArrayNotHasKey('kind', $document['findings'][0]['chain'][0]);
     }
 }
