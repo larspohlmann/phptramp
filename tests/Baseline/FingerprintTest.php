@@ -37,6 +37,7 @@ final class FingerprintTest extends TestCase
             $terminal,
             $terminalKind,
             $hops,
+            0,
             $chain,
             $classes,
             $notes,

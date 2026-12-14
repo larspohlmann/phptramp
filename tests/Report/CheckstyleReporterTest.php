@@ -37,6 +37,7 @@ final class CheckstyleReporterTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -63,7 +64,7 @@ final class CheckstyleReporterTest extends TestCase
             new Hop('Demo\B::step', 'Demo\B', 'src/B.php', 9, 11),
             new Hop('Demo\C::sink', 'Demo\C', 'src/C.php', 13, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, $chain, 2, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, 0, $chain, 2, [], []);
 
         $expected = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<checkstyle version="3.0">' . "\n"
@@ -86,6 +87,7 @@ final class CheckstyleReporterTest extends TestCase
             'Demo\A::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
                 new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 9, null),
@@ -100,6 +102,7 @@ final class CheckstyleReporterTest extends TestCase
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\B::go', 'Demo\B', 'src/B.php', 15, 17),
                 new Hop('Demo\B::sink', 'Demo\B', 'src/B.php', 19, null),
@@ -114,6 +117,7 @@ final class CheckstyleReporterTest extends TestCase
             'Demo\A::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\A::again', 'Demo\A', 'src/A.php', 25, 27),
                 new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 29, null),
@@ -148,7 +152,7 @@ final class CheckstyleReporterTest extends TestCase
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\B<T>::sink', 'Demo\B', 'src/A.php', 9, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\B<T>::sink', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\B<T>::sink', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         $expected = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<checkstyle version="3.0">' . "\n"

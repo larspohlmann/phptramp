@@ -28,6 +28,7 @@ final class TextReporterTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -64,6 +65,7 @@ final class TextReporterTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -99,6 +101,7 @@ final class TextReporterTest extends TestCase
             'Demo\Mailer::send',
             TerminalKind::Stored,
             1,
+            0,
             $chain,
             2,
             [],
@@ -132,6 +135,7 @@ final class TextReporterTest extends TestCase
             null,
             TerminalKind::Truncated,
             2,
+            0,
             $chain,
             2,
             ['truncated: 2 implementations'],
@@ -159,7 +163,7 @@ final class TextReporterTest extends TestCase
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 9, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         $expected = <<<'TXT'
             FINDING  $p: 1 pass-through hop across 1 class
@@ -182,7 +186,7 @@ final class TextReporterTest extends TestCase
             new Hop('Demo\B::step', 'Demo\B', 'src/B.php', 9, null),
         ];
         $trace = ['Demo\A::go: method:step -> Demo\B::step'];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\B::step', TerminalKind::Used, 1, $chain, 2, [], $trace);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\B::step', TerminalKind::Used, 1, 0, $chain, 2, [], $trace);
 
         $expected = <<<'TXT'
             FINDING  $p: 1 pass-through hop across 2 classes
@@ -207,7 +211,7 @@ final class TextReporterTest extends TestCase
             new Hop('Demo\B::step', 'Demo\B', 'src/B.php', 9, null),
         ];
         $trace = ['Demo\A::go: method:step -> Demo\B::step'];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\B::step', TerminalKind::Used, 1, $chain, 2, [], $trace);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\B::step', TerminalKind::Used, 1, 0, $chain, 2, [], $trace);
 
         $reporter = new TextReporter(new Thresholds(1, null), new Paths('/nonexistent-root'));
 
@@ -229,7 +233,7 @@ final class TextReporterTest extends TestCase
             new Hop('Demo\B::step', 'Demo\B', 'src/B.php', 9, 11),
             new Hop('Demo\C::sink', 'Demo\C', 'src/C.php', 13, null),
         ];
-        $warningFinding = new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, $chain, 2, [], []);
+        $warningFinding = new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, 0, $chain, 2, [], []);
         $belowWarnLimitChain = [
             new Hop('Demo\C::go', 'Demo\C', 'src/C.php', 5, null),
         ];
@@ -239,6 +243,7 @@ final class TextReporterTest extends TestCase
             'Demo\C::go',
             TerminalKind::Used,
             1,
+            0,
             $belowWarnLimitChain,
             1,
             [],
@@ -265,7 +270,7 @@ final class TextReporterTest extends TestCase
         $chain = [
             new Hop('Demo\A::go', 'Demo\A', '/tmp/project/src/Demo.php', 5, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::go', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::go', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         $reporter = new TextReporter(new Thresholds(1, null), new Paths('/tmp/project'));
 
@@ -281,7 +286,7 @@ final class TextReporterTest extends TestCase
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 9, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         $expected = <<<'TXT'
             FINDING  $p: 1 pass-through hop across 1 class
@@ -303,7 +308,7 @@ final class TextReporterTest extends TestCase
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 9, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         $reporter = new TextReporter(new Thresholds(1, null, 0), new Paths('/nonexistent-root'));
 
@@ -318,7 +323,18 @@ final class TextReporterTest extends TestCase
             new Hop('Demo\Y::step', 'Demo\Y', 'src/Y.php', 15, 17),
             new Hop('Demo\C::sink', 'Demo\C', 'src/C.php', 13, null),
         ];
-        $errorFinding = new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 3, $errorChain, 3, [], []);
+        $errorFinding = new Finding(
+            'p',
+            'Demo\A::go',
+            'Demo\C::sink',
+            TerminalKind::Used,
+            3,
+            0,
+            $errorChain,
+            3,
+            [],
+            [],
+        );
         $warningChain = [
             new Hop('Demo\D::go', 'Demo\D', 'src/D.php', 5, 7),
             new Hop('Demo\E::step', 'Demo\E', 'src/E.php', 9, 11),
@@ -330,6 +346,7 @@ final class TextReporterTest extends TestCase
             'Demo\F::sink',
             TerminalKind::Used,
             2,
+            0,
             $warningChain,
             2,
             [],

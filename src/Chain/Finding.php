@@ -8,7 +8,13 @@ namespace PhpTramp\Chain;
  * One maximal tramp-data chain: a parameter forwarded, unused, from its origin
  * method to a terminal. `hops` is the score: pure-forward nodes that are not
  * `parent::` delegators (the terminal is never counted); thresholding against
- * `--limit` is the caller's job.
+ * `--limit` is the caller's job. `subjectHops` is the part of that score where
+ * the node works on the value; the rest ride along.
+ *
+ * This is a result DTO: the wide constructor is the point, so the codesize
+ * parameter-count rule is deliberately suppressed here.
+ *
+ * @SuppressWarnings("PHPMD.ExcessiveParameterList")
  */
 final class Finding
 {
@@ -24,6 +30,7 @@ final class Finding
         public readonly ?string $terminal,
         public readonly TerminalKind $terminalKind,
         public readonly int $hops,
+        public readonly int $subjectHops,
         public readonly array $chain,
         public readonly int $classes,
         public readonly array $notes,
@@ -46,11 +53,18 @@ final class Finding
             $this->terminal,
             $this->terminalKind,
             $this->hops,
+            $this->subjectHops,
             $chain,
             $this->classes,
             $this->notes,
             $this->trace,
         );
+    }
+
+    /** Scored hops that carry the value along without working on it. */
+    public function rideAlongHops(): int
+    {
+        return $this->hops - $this->subjectHops;
     }
 
     /** The terminal node, when the chain has one, is always the last entry. */

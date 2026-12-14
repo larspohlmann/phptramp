@@ -26,6 +26,7 @@ final class FindingMessageTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -44,7 +45,7 @@ final class FindingMessageTest extends TestCase
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 9, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         self::assertSame(
             '$p: 1 pass-through hop across 1 class (terminal: Demo\A::sink [used])',
@@ -64,6 +65,7 @@ final class FindingMessageTest extends TestCase
             null,
             TerminalKind::Truncated,
             2,
+            0,
             $chain,
             2,
             ['truncated: 2 implementations'],

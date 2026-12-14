@@ -458,4 +458,65 @@ final class ChainBuilderTest extends TestCase
         self::assertSame(2, $findings[0]->hops);
         self::assertSame(2, $findings[0]->classes);
     }
+
+    public function testSubjectChainCountsSubjectHops(): void
+    {
+        $code = '<?php namespace Demo; class Chain { '
+            . 'public static function first(string $p): string { return self::second($p); } '
+            . 'public static function second(string $p): string { return self::third($p); } '
+            . 'public static function third(string $p): string { return self::last($p); } '
+            . 'public static function last(string $p): string { return $p . "!"; } }';
+
+        $findings = $this->build($code);
+        self::assertCount(1, $findings);
+
+        $finding = $findings[0];
+        self::assertSame(3, $finding->hops);
+        self::assertSame(3, $finding->subjectHops);
+        self::assertSame(0, $finding->rideAlongHops());
+        self::assertSame([true, true, true], array_map(
+            static fn ($hop): bool => $hop->subject,
+            $finding->forwardingHops(),
+        ));
+    }
+
+    public function testMixedChainSplitsCounts(): void
+    {
+        $code = '<?php namespace Demo; class R { public function __construct(public string $v) {} } '
+            . 'class Post { '
+            . 'public function media(?R $embed, string $url): ?R { return $embed ?? $this->fallback($url); } '
+            . 'private function fallback(string $url): R { return new R(self::link($url, "x")); } '
+            . 'private static function link(string $url, string $label): string '
+            . '{ return sprintf("%s", esc($url)); } } '
+            . 'function esc(string $value): string { return htmlspecialchars($value) . "!"; }';
+
+        $findings = $this->build($code);
+        self::assertCount(1, $findings);
+
+        $finding = $findings[0];
+        self::assertSame(3, $finding->hops);
+        self::assertSame(2, $finding->subjectHops);
+        self::assertSame(1, $finding->rideAlongHops());
+        self::assertSame([false, true, true], array_map(
+            static fn ($hop): bool => $hop->subject,
+            $finding->forwardingHops(),
+        ));
+    }
+
+    public function testParentDelegatorIsNeverSubject(): void
+    {
+        $code = '<?php namespace Demo; '
+            . 'class Base { public function make(string $p): string { return $p . "!"; } } '
+            . 'class Sub extends Base { '
+            . 'public function make(string $p): string { return parent::make($p); } }';
+
+        $findings = $this->build($code);
+        self::assertCount(1, $findings);
+
+        $finding = $findings[0];
+        self::assertTrue($finding->chain[0]->viaParent);
+        self::assertFalse($finding->chain[0]->subject);
+        self::assertSame(0, $finding->hops);
+        self::assertSame(0, $finding->subjectHops);
+    }
 }

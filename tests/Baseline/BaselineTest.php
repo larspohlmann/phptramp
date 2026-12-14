@@ -33,7 +33,7 @@ final class BaselineTest extends TestCase
             ];
         }
 
-        return new Finding($param, $origin, $terminal, $terminalKind, $hops, $chain, $classes, $notes, $trace);
+        return new Finding($param, $origin, $terminal, $terminalKind, $hops, 0, $chain, $classes, $notes, $trace);
     }
 
     private function findingAlpha(): Finding

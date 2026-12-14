@@ -30,6 +30,11 @@ final class Hop
          * scores neither a hop nor a class (frozen rule 4).
          */
         public readonly bool $viaParent = false,
+        /**
+         * Whether this node works on the value as its subject — it returns what
+         * its callee makes of it — rather than merely carrying it along.
+         */
+        public readonly bool $subject = false,
     ) {
     }
 
@@ -48,6 +53,7 @@ final class Hop
             $changed,
             $this->param,
             $this->viaParent,
+            $this->subject,
         );
     }
 }

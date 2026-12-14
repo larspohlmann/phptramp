@@ -153,6 +153,6 @@ final class SummaryReporterTest extends TestCase
         ?string $terminal,
         TerminalKind $terminalKind,
     ): Finding {
-        return new Finding($param, $origin, $terminal, $terminalKind, $hops, [], $hops + 1, [], []);
+        return new Finding($param, $origin, $terminal, $terminalKind, $hops, 0, [], $hops + 1, [], []);
     }
 }

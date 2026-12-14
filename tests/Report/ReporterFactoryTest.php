@@ -34,7 +34,7 @@ final class ReporterFactoryTest extends TestCase
             new Hop('Demo\C::sink', 'Demo\C', 'src/C.php', 13, null),
         ];
 
-        return [new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, $chain, 2, [], [])];
+        return [new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, 0, $chain, 2, [], [])];
     }
 
     public function testGithubFormatRoutesToGithubReporter(): void

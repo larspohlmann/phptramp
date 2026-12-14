@@ -61,6 +61,7 @@ final class PrettyReporterTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -100,7 +101,7 @@ TXT;
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\B::step', 'Demo\B', 'src/B.php', 9, null),
         ];
-        $finding = new Finding('cfg', 'Demo\A::go', 'Demo\B::step', TerminalKind::Used, 1, $chain, 2, [], []);
+        $finding = new Finding('cfg', 'Demo\A::go', 'Demo\B::step', TerminalKind::Used, 1, 0, $chain, 2, [], []);
 
         $expected = <<<'TXT'
 src/A.php
@@ -140,6 +141,7 @@ TXT;
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -186,6 +188,7 @@ TXT;
             'Demo\Mailer::send',
             TerminalKind::Stored,
             1,
+            0,
             $chain,
             2,
             [],
@@ -236,6 +239,7 @@ TXT;
             'Demo\Mailer::send',
             TerminalKind::Stored,
             1,
+            0,
             $chain,
             2,
             [],
@@ -285,6 +289,7 @@ TXT;
             'Demo\Mailer::send',
             TerminalKind::Stored,
             1,
+            0,
             $chain,
             2,
             [],
@@ -331,6 +336,7 @@ TXT;
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/Demo.php', 5, 7),
                 new Hop('Demo\B::sink', 'Demo\B', 'src/Demo.php', 9, null),
@@ -345,6 +351,7 @@ TXT;
             'Demo\D::end',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\C::run', 'Demo\C', 'src/Demo.php', 12, 14),
                 new Hop('Demo\D::end', 'Demo\D', 'src/Demo.php', 16, null),
@@ -359,6 +366,7 @@ TXT;
             'Demo\Y::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\X::go', 'Demo\X', 'src/Other.php', 5, 7),
                 new Hop('Demo\Y::sink', 'Demo\Y', 'src/Other.php', 9, null),
@@ -417,6 +425,7 @@ TXT;
             null,
             TerminalKind::Truncated,
             2,
+            0,
             $chain,
             2,
             ['truncated: 2 implementations'],
@@ -460,6 +469,7 @@ TXT;
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             $chain,
             2,
             [],
@@ -503,6 +513,7 @@ TXT;
             'Demo\D::sink',
             TerminalKind::Used,
             3,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
                 new Hop('Demo\B::step', 'Demo\B', 'src/A.php', 9, 11),
@@ -519,6 +530,7 @@ TXT;
             'Demo\C::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
                 new Hop('Demo\C::sink', 'Demo\C', 'src/A.php', 13, null),
@@ -573,6 +585,7 @@ TXT;
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, null),
                 new Hop('Demo\B::sink', 'Demo\B', 'src/A.php', 20, null),
@@ -587,6 +600,7 @@ TXT;
             'Demo\D::end',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\C::run', 'Demo\C', 'src/A.php', 10, null),
                 new Hop('Demo\D::end', 'Demo\D', 'src/A.php', 15, null),
@@ -641,6 +655,7 @@ TXT;
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             $chain,
             2,
             [],
@@ -691,6 +706,7 @@ TXT;
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],

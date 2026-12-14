@@ -37,6 +37,7 @@ final class GithubReporterTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -69,6 +70,7 @@ final class GithubReporterTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -94,7 +96,7 @@ final class GithubReporterTest extends TestCase
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 9, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         $expected = "::warning file=src/A.php,line=7,title=phptramp%3A%3A\$p%3A 1 pass-through hop across 1 class "
             . "(terminal%3A Demo\\A%3A%3Asink [used])\n";
@@ -109,7 +111,7 @@ final class GithubReporterTest extends TestCase
         $chain = [
             new Hop('Demo\C::go', 'Demo\C', 'src/C.php', 5, null),
         ];
-        $finding = new Finding('q', 'Demo\C::go', 'Demo\C::go', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('q', 'Demo\C::go', 'Demo\C::go', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         $reporter = new GithubReporter(new Thresholds(3, 2), $this->paths());
 
@@ -127,6 +129,7 @@ final class GithubReporterTest extends TestCase
             "Demo\\A::go\r\nInjected",
             TerminalKind::Used,
             1,
+            0,
             $chain,
             1,
             [],
@@ -157,6 +160,7 @@ final class GithubReporterTest extends TestCase
             'Demo\A, Inc::sink',
             TerminalKind::Used,
             1,
+            0,
             $chain,
             1,
             [],
@@ -184,7 +188,7 @@ final class GithubReporterTest extends TestCase
         $belowChain = [
             new Hop('Demo\Z::go', 'Demo\Z', 'src/Z.php', 1, null),
         ];
-        $belowFinding = new Finding('z', 'Demo\Z::go', 'Demo\Z::go', TerminalKind::Used, 1, $belowChain, 1, [], []);
+        $belowFinding = new Finding('z', 'Demo\Z::go', 'Demo\Z::go', TerminalKind::Used, 1, 0, $belowChain, 1, [], []);
 
         $chain = [
             new Hop('Demo\Controller::handle', 'Demo\Controller', 'src/Demo.php', 12, 14),
@@ -198,6 +202,7 @@ final class GithubReporterTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],

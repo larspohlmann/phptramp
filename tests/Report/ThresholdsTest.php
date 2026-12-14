@@ -135,11 +135,11 @@ final class ThresholdsTest extends TestCase
 
     private function findingWithHops(int $hops): Finding
     {
-        return new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, $hops, [], 1, [], []);
+        return new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, $hops, 0, [], 1, [], []);
     }
 
     private function findingWithHopsAndClasses(int $hops, int $classes): Finding
     {
-        return new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, $hops, [], $classes, [], []);
+        return new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, $hops, 0, [], $classes, [], []);
     }
 }
