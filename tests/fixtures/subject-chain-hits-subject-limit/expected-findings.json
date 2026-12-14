@@ -1,0 +1,26 @@
+{
+    "limit": 2,
+    "warnLimit": null,
+    "subjectLimit": 3,
+    "minClasses": 0,
+    "findings": [
+        {
+            "param": "html",
+            "severity": "warning",
+            "origin": "Demo\\SubjectOrigin::run",
+            "terminal": "Demo\\SubjectTerminal::consume",
+            "terminalKind": "used",
+            "hops": 3,
+            "rideAlongHops": 0,
+            "subjectHops": 3,
+            "classes": 4,
+            "chain": [
+                {"method": "Demo\\SubjectOrigin::run", "role": "origin", "file": "src/Demo.php", "line": 7, "forwardLine": 9, "kind": "subject"},
+                {"method": "Demo\\SubjectMiddleA::relay", "role": "hop", "file": "src/Demo.php", "line": 15, "forwardLine": 17, "kind": "subject"},
+                {"method": "Demo\\SubjectMiddleB::relay", "role": "hop", "file": "src/Demo.php", "line": 23, "forwardLine": 25, "kind": "subject"},
+                {"method": "Demo\\SubjectTerminal::consume", "role": "terminal", "file": "src/Demo.php", "line": 31, "forwardLine": null}
+            ],
+            "notes": []
+        }
+    ]
+}

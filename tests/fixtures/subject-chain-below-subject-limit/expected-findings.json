@@ -1,0 +1,7 @@
+{
+    "limit": 2,
+    "warnLimit": null,
+    "subjectLimit": 8,
+    "minClasses": 0,
+    "findings": []
+}

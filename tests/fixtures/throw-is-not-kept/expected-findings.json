@@ -1,0 +1,25 @@
+{
+    "limit": 1,
+    "warnLimit": null,
+    "subjectLimit": 8,
+    "minClasses": 0,
+    "findings": [
+        {
+            "param": "reason",
+            "severity": "error",
+            "origin": "Demo\\Guard::fail",
+            "terminal": "Demo\\ExceptionBuilder::create",
+            "terminalKind": "used",
+            "hops": 2,
+            "rideAlongHops": 1,
+            "subjectHops": 1,
+            "classes": 3,
+            "chain": [
+                {"method": "Demo\\Guard::fail", "role": "origin", "file": "src/Demo.php", "line": 7, "forwardLine": 9, "kind": "ride-along"},
+                {"method": "Demo\\ExceptionFactory::wrap", "role": "hop", "file": "src/Demo.php", "line": 15, "forwardLine": 17, "kind": "subject"},
+                {"method": "Demo\\ExceptionBuilder::create", "role": "terminal", "file": "src/Demo.php", "line": 23, "forwardLine": null}
+            ],
+            "notes": []
+        }
+    ]
+}

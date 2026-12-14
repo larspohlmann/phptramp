@@ -117,6 +117,46 @@ final class FingerprintTest extends TestCase
         self::assertSame(Fingerprint::of($marked), Fingerprint::of($unmarked));
     }
 
+    public function testBaselineStillMatchesChainThatTurnedSubject(): void
+    {
+        $rideAlong = $this->mixedChainFinding(subjectHops: 0, subjectFlags: [false, false, false]);
+        $mixed = $this->mixedChainFinding(subjectHops: 2, subjectFlags: [false, true, true]);
+
+        self::assertSame(Fingerprint::of($rideAlong), Fingerprint::of($mixed));
+        self::assertSame(Fingerprint::line($rideAlong), Fingerprint::line($mixed));
+    }
+
+    private function scoringHop(string $class, string $method, int $line, bool $subject): Hop
+    {
+        $fqcn = "Demo\\{$class}";
+
+        return new Hop("{$fqcn}::{$method}", $fqcn, 'src/Demo.php', $line, $line + 2, subject: $subject);
+    }
+
+    /** @param list<bool> $subjectFlags one per scoring hop */
+    private function mixedChainFinding(int $subjectHops, array $subjectFlags): Finding
+    {
+        $chain = [
+            $this->scoringHop('EmbedRenderer', 'media', 7, $subjectFlags[0]),
+            $this->scoringHop('FallbackRenderer', 'fallback', 17, $subjectFlags[1]),
+            $this->scoringHop('LinkRenderer', 'linkParagraph', 25, $subjectFlags[2]),
+            new Hop('Demo\\HtmlEscape::text', 'Demo\\HtmlEscape', 'src/Demo.php', 33, null),
+        ];
+
+        return new Finding(
+            'postUrl',
+            'Demo\\EmbedRenderer::media',
+            'Demo\\HtmlEscape::text',
+            TerminalKind::Used,
+            3,
+            $subjectHops,
+            $chain,
+            4,
+            [],
+            [],
+        );
+    }
+
     public function testDiffersWhenOriginDiffers(): void
     {
         $one = $this->finding(origin: 'A::a');

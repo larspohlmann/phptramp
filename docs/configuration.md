@@ -27,6 +27,7 @@ key, or a value of the wrong type, is a config error rather than a silently igno
 | `exclude` | list of strings | `fnmatch` globs matched against each folder-discovered file's path, relative to the config file's directory; explicit files (`paths` entries ending in `.php`) are never excluded |
 | `limit` | integer | `--limit` |
 | `warnLimit` | integer | `--warn-limit` |
+| `subjectLimit` | integer | `--subject-limit`; warns on chains whose total hops (ride-along plus subject) reach it. Unset: `max(8, lowest enabled limit + 1)`; `0` disables; an explicit value at or below the lowest enabled limit is rejected |
 | `minClasses` | integer | `--min-classes` |
 | `excludeTerminals` | list of strings | `--exclude-terminal`; **unions** with the flag rather than being replaced by it — `{"excludeTerminals":["stored"]}` plus `--exclude-terminal external` on the command line excludes both. That is the opposite of `paths`/`--folder`, where the first CLI path replaces config-seeded paths: the config file is project policy, and a one-off CI run adds to it rather than overriding it. |
 | `format` | string | `--format` |

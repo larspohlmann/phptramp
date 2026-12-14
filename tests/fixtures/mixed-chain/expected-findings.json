@@ -1,0 +1,26 @@
+{
+    "limit": 2,
+    "warnLimit": null,
+    "subjectLimit": 3,
+    "minClasses": 0,
+    "findings": [
+        {
+            "param": "postUrl",
+            "severity": "warning",
+            "origin": "Demo\\EmbedRenderer::media",
+            "terminal": "Demo\\HtmlEscape::text",
+            "terminalKind": "used",
+            "hops": 3,
+            "rideAlongHops": 1,
+            "subjectHops": 2,
+            "classes": 4,
+            "chain": [
+                {"method": "Demo\\EmbedRenderer::media", "role": "origin", "file": "src/Demo.php", "line": 7, "forwardLine": 11, "kind": "ride-along"},
+                {"method": "Demo\\FallbackRenderer::fallback", "role": "hop", "file": "src/Demo.php", "line": 17, "forwardLine": 19, "kind": "subject"},
+                {"method": "Demo\\LinkRenderer::linkParagraph", "role": "hop", "file": "src/Demo.php", "line": 25, "forwardLine": 27, "kind": "subject"},
+                {"method": "Demo\\HtmlEscape::text", "role": "terminal", "file": "src/Demo.php", "line": 33, "forwardLine": null}
+            ],
+            "notes": []
+        }
+    ]
+}

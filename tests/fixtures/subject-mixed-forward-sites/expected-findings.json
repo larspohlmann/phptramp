@@ -1,0 +1,36 @@
+{
+    "limit": 1,
+    "warnLimit": null,
+    "subjectLimit": 8,
+    "minClasses": 0,
+    "findings": [
+        {
+            "param": "value",
+            "severity": "error",
+            "origin": "Demo\\MixedOrigin::run",
+            "terminal": "Demo\\MixedTerminal::consume",
+            "terminalKind": "used",
+            "hops": 1,
+            "classes": 2,
+            "chain": [
+                {"method": "Demo\\MixedOrigin::run", "role": "origin", "file": "src/Demo.php", "line": 7, "forwardLine": 10},
+                {"method": "Demo\\MixedTerminal::consume", "role": "terminal", "file": "src/Demo.php", "line": 21, "forwardLine": null}
+            ],
+            "notes": []
+        },
+        {
+            "param": "value",
+            "severity": "error",
+            "origin": "Demo\\MixedOrigin::run",
+            "terminal": "Demo\\MixedTerminal::consume",
+            "terminalKind": "used",
+            "hops": 1,
+            "classes": 2,
+            "chain": [
+                {"method": "Demo\\MixedOrigin::run", "role": "origin", "file": "src/Demo.php", "line": 7, "forwardLine": 12},
+                {"method": "Demo\\MixedTerminal::consume", "role": "terminal", "file": "src/Demo.php", "line": 21, "forwardLine": null}
+            ],
+            "notes": []
+        }
+    ]
+}

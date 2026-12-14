@@ -103,6 +103,7 @@ phptramp [options]
   --files <a,b,c>           Comma-separated list of files
   --limit <n>               Fail on chains with >= n pass-through hops (default: 6)
   --warn-limit <n>          Warn (do not fail CI) on chains with >= n hops (default: 4; 0 = off)
+  --subject-limit <n>       Warn on chains with >= n hops counting subject hops (default: max(8, warn-limit + 1); 0 = off)
   --min-classes <n>         Only report chains traversing >= n distinct classes (default: 0 = off)
   --format <fmt>            text|pretty|json|github|checkstyle|sarif|summary (default: pretty on TTY, text otherwise)
   --color <mode>            always|auto|never (default: auto; honors NO_COLOR in auto mode)
@@ -185,6 +186,23 @@ budget gradually: warn today, promote to a hard failure once the codebase is cle
 the fail tier, leaving only warnings. `--min-classes <n>` is a complementary filter:
 it suppresses any chain traversing fewer than `n` distinct classes regardless of
 severity, so you can scope a noisy warn tier to genuinely wide chains.
+
+## Ride-along vs subject hops
+
+`--limit` and `--warn-limit` count **ride-along** hops: methods that carry a value
+only so something further down can read it. A hop is a **subject** hop when the
+forwarded parameter is the method's first declared parameter and every forwarding
+call keeps the callee's result (`return parse($html)`, `$x = f($html)`); the method
+works on the value and builds on what comes back, as in a layered transform. A bare
+`$this->next->run($config);` statement, a value passed in any later position, or a
+forward that only ends in a `throw` stays ride-along.
+
+Subject hops do not count toward `--limit` / `--warn-limit`, but a chain whose
+*total* hop count reaches `--subject-limit` (default 8, never below the lowest
+enabled limit + 1) is still reported, as a warning. A finding with subject hops
+reads `$postUrl: 3 pass-through hops (1 ride-along, 2 subject) across 2 classes`;
+text output marks each subject hop and JSON adds `rideAlongHops`, `subjectHops` and a
+per-node `kind`. Baseline fingerprints are unaffected.
 
 ## Baseline
 
