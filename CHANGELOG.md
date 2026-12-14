@@ -10,6 +10,14 @@ the git log and the merged pull requests.
 
 ## [Unreleased]
 
+## [v0.3.0] - 2026-12-14
+
+## What's Changed
+* feat(#29): score subject delegation apart from ride-along tramp data by @larspohlmann in https://github.com/larspohlmann/phptramp/pull/30
+
+
+**Full Changelog**: https://github.com/larspohlmann/phptramp/compare/v0.2.0...v0.3.0
+
 ## [v0.2.0] - 2026-09-06
 
 ## What's Changed
