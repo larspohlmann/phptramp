@@ -83,10 +83,10 @@ final class Thresholds
         return $this->warnLimit !== null || $this->subjectLimit !== null;
     }
 
-    /** The lowest enabled ride-along tier, which the subject tier must sit above; 0 when none is. */
+    /** The lowest enabled ride-along tier, which the subject tier must sit above; not positive when none is. */
     private function rideAlongBar(): int
     {
-        return $this->warnLimit ?? max($this->limit, 0);
+        return $this->warnLimit ?? $this->limit;
     }
 
     private function effectiveSubjectLimit(?int $requested): ?int
@@ -101,7 +101,8 @@ final class Thresholds
             return null;
         }
 
-        if ($bar > 0 && $requested <= $bar) {
+        // $requested is positive here, so a non-positive bar (tier off) never trips this.
+        if ($requested <= $bar) {
             throw new InvalidArgsException(
                 "subject-limit ({$requested}) must be higher than the lowest enabled limit ({$bar}).",
             );
