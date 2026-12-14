@@ -24,6 +24,7 @@ final class ArgvParser
         '--files',
         '--limit',
         '--warn-limit',
+        '--subject-limit',
         '--min-classes',
         '--format',
         '--color',
@@ -54,9 +55,7 @@ final class ArgvParser
     private array $folders = [];
     /** @var list<string> */
     private array $files = [];
-    private int $limit = 6;
-    private ?int $warnLimit = 4;
-    private int $minClasses = 0;
+    private LimitFlags $limits;
     private string $format = 'pretty';
     private string $colorMode = 'auto';
     private DiffAwareFlags $diffAware;
@@ -86,9 +85,9 @@ final class ArgvParser
         return new Options(
             folders: $this->folders,
             files: $this->files,
-            limit: $this->limit,
-            warnLimit: $this->warnLimit,
-            minClasses: $this->minClasses,
+            limit: $this->limits->limit,
+            warnLimit: $this->limits->warnLimit,
+            minClasses: $this->limits->minClasses,
             format: $this->format,
             colorMode: $this->colorMode,
             explain: $this->bools->explain,
@@ -106,6 +105,7 @@ final class ArgvParser
             excludeTerminals: $this->excludeTerminals,
             noCache: $this->bools->noCache,
             cacheDir: $this->cacheDir,
+            subjectLimit: $this->limits->subjectLimit,
         );
     }
 
@@ -113,9 +113,12 @@ final class ArgvParser
     {
         $this->folders = $defaults->folders;
         $this->files = $defaults->files;
-        $this->limit = $defaults->limit;
-        $this->warnLimit = $defaults->warnLimit;
-        $this->minClasses = $defaults->minClasses;
+        $this->limits = new LimitFlags(
+            $defaults->limit,
+            $defaults->warnLimit,
+            $defaults->subjectLimit,
+            $defaults->minClasses,
+        );
         $this->format = $defaults->format;
         $this->colorMode = $defaults->colorMode;
         $this->diffAware = new DiffAwareFlags($defaults->changedOnly, $defaults->gitBase, $defaults->diff);
@@ -175,9 +178,10 @@ final class ArgvParser
             '--folder' => $this->appendFolder($value),
             '--file' => $this->appendFile($value),
             '--files' => $this->appendFiles($value),
-            '--limit' => $this->limit = $this->toInt($name, $value),
-            '--warn-limit' => $this->warnLimit = $this->toInt($name, $value),
-            '--min-classes' => $this->minClasses = $this->toInt($name, $value),
+            '--limit' => $this->limits->limit = $this->toInt($name, $value),
+            '--warn-limit' => $this->limits->warnLimit = $this->toInt($name, $value),
+            '--subject-limit' => $this->limits->subjectLimit = $this->toInt($name, $value),
+            '--min-classes' => $this->limits->minClasses = $this->toInt($name, $value),
             '--format' => $this->format = $this->validateFormat($value),
             '--color' => $this->colorMode = $this->validateColorMode($value),
             '--git-base' => $this->diffAware->gitBase = $value,

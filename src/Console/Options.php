@@ -43,13 +43,14 @@ final class Options
         public readonly array $excludeTerminals = [],
         public readonly bool $noCache = false,
         public readonly string $cacheDir = '.phptramp.cache',
+        public readonly ?int $subjectLimit = null,
     ) {
     }
 
     /**
      * An immutable copy that swaps only the format — so {@see Application}
      * can apply its post-parse non-TTY downgrade without re-stating the full
-     * 22-parameter constructor. Mirrors {@see \PhpTramp\Chain\Finding::withChain()}.
+     * 23-parameter constructor. Mirrors {@see \PhpTramp\Chain\Finding::withChain()}.
      */
     public function withFormat(string $format): self
     {
@@ -76,6 +77,7 @@ final class Options
             excludeTerminals: $this->excludeTerminals,
             noCache: $this->noCache,
             cacheDir: $this->cacheDir,
+            subjectLimit: $this->subjectLimit,
         );
     }
 }

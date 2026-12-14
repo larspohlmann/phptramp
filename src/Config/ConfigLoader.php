@@ -88,6 +88,7 @@ final class ConfigLoader
         $excludeTerminals = $defaults->excludeTerminals;
         $limit = $defaults->limit;
         $warnLimit = $defaults->warnLimit;
+        $subjectLimit = $defaults->subjectLimit;
         $minClasses = $defaults->minClasses;
         $format = $defaults->format;
         $baseline = $defaults->baseline;
@@ -101,6 +102,7 @@ final class ConfigLoader
                 'excludeTerminals' => $excludeTerminals = $this->requireStringList('excludeTerminals', $value),
                 'limit' => $limit = $this->requireInt('limit', $value),
                 'warnLimit' => $warnLimit = $this->requireInt('warnLimit', $value),
+                'subjectLimit' => $subjectLimit = $this->requireInt('subjectLimit', $value),
                 'minClasses' => $minClasses = $this->requireInt('minClasses', $value),
                 'format' => $format = $this->requireString('format', $value),
                 'baseline' => $baseline = $this->requireString('baseline', $value),
@@ -115,6 +117,7 @@ final class ConfigLoader
             files: $files,
             limit: $limit,
             warnLimit: $warnLimit,
+            subjectLimit: $subjectLimit,
             minClasses: $minClasses,
             format: $format,
             baseline: $baseline,

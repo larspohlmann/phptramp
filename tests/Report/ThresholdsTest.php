@@ -92,7 +92,7 @@ final class ThresholdsTest extends TestCase
 
     public function testLimitZeroDisablesErrorTierAndExitCodeStaysZero(): void
     {
-        $thresholds = new Thresholds(0, null);
+        $thresholds = new Thresholds(0, null, subjectLimit: 0);
 
         self::assertNull($thresholds->severityOf($this->findingWithHopsAndClasses(99, 1)));
     }
@@ -133,6 +133,76 @@ final class ThresholdsTest extends TestCase
         new Thresholds(3, 5);
     }
 
+    public function testLimitJudgesRideAlongHopsOnly(): void
+    {
+        $thresholds = new Thresholds(3, 0);
+
+        self::assertNull($thresholds->severityOf($this->findingWithSubjectHops(3, 1)));
+    }
+
+    public function testSubjectLimitWarnsOnTotalHops(): void
+    {
+        $thresholds = new Thresholds(4, 3, subjectLimit: 5);
+
+        self::assertSame(Severity::Warning, $thresholds->severityOf($this->findingWithSubjectHops(5, 4)));
+    }
+
+    public function testErrorWinsOverSubjectWarning(): void
+    {
+        $thresholds = new Thresholds(2, 0, subjectLimit: 3);
+
+        self::assertSame(Severity::Error, $thresholds->severityOf($this->findingWithSubjectHops(3, 0)));
+    }
+
+    public function testDefaultSubjectLimitIsEight(): void
+    {
+        self::assertSame(8, (new Thresholds(6, 4))->subjectLimit);
+    }
+
+    public function testDefaultSubjectLimitClearsHighWarnLimit(): void
+    {
+        self::assertSame(10, (new Thresholds(12, 9))->subjectLimit);
+    }
+
+    public function testDefaultSubjectLimitUsesLimitWhenWarnOff(): void
+    {
+        self::assertSame(11, (new Thresholds(10, 0))->subjectLimit);
+    }
+
+    public function testExplicitSubjectLimitAtWarnLimitIsRejected(): void
+    {
+        $this->expectException(InvalidArgsException::class);
+
+        new Thresholds(6, 4, 0, 4);
+    }
+
+    public function testExplicitSubjectLimitAtLimitIsRejectedWhenWarnOff(): void
+    {
+        $this->expectException(InvalidArgsException::class);
+
+        new Thresholds(6, 0, 0, 6);
+    }
+
+    public function testExplicitSubjectLimitAboveBarIsKept(): void
+    {
+        self::assertSame(5, (new Thresholds(6, 4, 0, 5))->subjectLimit);
+    }
+
+    public function testZeroDisablesSubjectTier(): void
+    {
+        $thresholds = new Thresholds(6, 4, 0, 0);
+
+        self::assertNull($thresholds->subjectLimit);
+        self::assertNull($thresholds->severityOf($this->findingWithSubjectHops(20, 20)));
+    }
+
+    public function testMinClassesGatesSubjectTier(): void
+    {
+        $thresholds = new Thresholds(6, 4, 3, 8);
+
+        self::assertNull($thresholds->severityOf($this->findingWithSubjectHops(9, 9, 2)));
+    }
+
     private function findingWithHops(int $hops): Finding
     {
         return new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, $hops, 0, [], 1, [], []);
@@ -141,5 +211,21 @@ final class ThresholdsTest extends TestCase
     private function findingWithHopsAndClasses(int $hops, int $classes): Finding
     {
         return new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, $hops, 0, [], $classes, [], []);
+    }
+
+    private function findingWithSubjectHops(int $hops, int $subjectHops, int $classes = 1): Finding
+    {
+        return new Finding(
+            'p',
+            'Demo\A::go',
+            'Demo\A::sink',
+            TerminalKind::Used,
+            $hops,
+            $subjectHops,
+            [],
+            $classes,
+            [],
+            [],
+        );
     }
 }

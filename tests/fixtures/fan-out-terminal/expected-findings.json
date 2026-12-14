@@ -18,20 +18,6 @@
             "notes": []
         },
         {
-            "param": "line",
-            "severity": "error",
-            "origin": "Demo\\LineField::date",
-            "terminal": "Demo\\LineField::string",
-            "terminalKind": "used",
-            "hops": 1,
-            "classes": 1,
-            "chain": [
-                {"method": "Demo\\LineField::date", "role": "origin", "file": "src/Demo.php", "line": 46, "forwardLine": 48},
-                {"method": "Demo\\LineField::string", "role": "terminal", "file": "src/Demo.php", "line": 26, "forwardLine": null}
-            ],
-            "notes": []
-        },
-        {
             "param": "decoded",
             "severity": "error",
             "origin": "Demo\\BackupReader::toDto",

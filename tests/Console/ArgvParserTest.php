@@ -89,6 +89,16 @@ final class ArgvParserTest extends TestCase
         self::assertSame(2, $this->parse('--warn-limit', '2')->warnLimit);
     }
 
+    public function testSubjectLimitFlag(): void
+    {
+        self::assertSame(9, $this->parse('--subject-limit', '9')->subjectLimit);
+    }
+
+    public function testSubjectLimitUnsetByDefault(): void
+    {
+        self::assertNull($this->parse()->subjectLimit);
+    }
+
     public function testFormatParsed(): void
     {
         self::assertSame('json', $this->parse('--format', 'json')->format);
