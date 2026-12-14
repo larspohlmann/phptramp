@@ -497,6 +497,24 @@ final class ApplicationTest extends TestCase
         self::assertCount(1, $baseline->staleEntries([]));
     }
 
+    public function testGenerateBaselineIncludesChainsOnlyTheSubjectLimitFlags(): void
+    {
+        $folder = $this->fixtureWithThreeHopSubjectChain();
+        $baselineFile = $folder . '/baseline.json';
+
+        $exitCode = $this->app->run([
+            'phptramp', '--folder', $folder, '--no-config',
+            '--limit', '2', '--warn-limit', '0', '--subject-limit', '3',
+            '--generate-baseline', $baselineFile,
+        ]);
+
+        self::assertSame(0, $exitCode);
+        self::assertStringContainsString('(1 findings)', self::contents($this->stderr));
+
+        $baseline = Baseline::fromJson((string) file_get_contents($baselineFile));
+        self::assertCount(1, $baseline->staleEntries([]));
+    }
+
     public function testGenerateBaselineIncludesWarningsWhenWarnLimitIsSet(): void
     {
         $folder = $this->fixtureWithTwoHopChain();
@@ -1156,6 +1174,27 @@ final class ApplicationTest extends TestCase
             . 'class Controller { public function handle(Cfg $config): void { (new ServiceA())->process($config); } } '
             . 'class ServiceA { public function process(Cfg $config): void { new Mailer($config); } } '
             . 'class Mailer { private Cfg $c; public function __construct(Cfg $config) { $this->c = $config; } }';
+        file_put_contents($folder . '/Demo.php', $code);
+
+        return $folder;
+    }
+
+    /**
+     * Every forwarding hop passes its first parameter and keeps the callee's
+     * result, so the chain is all subject hops: invisible to --limit, flagged
+     * only by --subject-limit.
+     */
+    private function fixtureWithThreeHopSubjectChain(): string
+    {
+        $folder = sys_get_temp_dir() . '/phptramp-app-' . uniqid();
+        mkdir($folder);
+        $this->folders[] = $folder;
+
+        $code = '<?php namespace Demo; '
+            . 'class Origin { public function run(string $html): string { return (new MiddleA())->relay($html); } } '
+            . 'class MiddleA { public function relay(string $html): string { return (new MiddleB())->relay($html); } } '
+            . 'class MiddleB { public function relay(string $html): string { return (new Sink())->consume($html); } } '
+            . 'class Sink { public function consume(string $html): string { return strtoupper($html); } }';
         file_put_contents($folder . '/Demo.php', $code);
 
         return $folder;
