@@ -26,6 +26,7 @@ final class FindingMessageTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -44,7 +45,7 @@ final class FindingMessageTest extends TestCase
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\A::sink', 'Demo\A', 'src/A.php', 9, null),
         ];
-        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, $chain, 1, [], []);
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, 1, 0, $chain, 1, [], []);
 
         self::assertSame(
             '$p: 1 pass-through hop across 1 class (terminal: Demo\A::sink [used])',
@@ -64,6 +65,7 @@ final class FindingMessageTest extends TestCase
             null,
             TerminalKind::Truncated,
             2,
+            0,
             $chain,
             2,
             ['truncated: 2 implementations'],
@@ -72,6 +74,33 @@ final class FindingMessageTest extends TestCase
 
         self::assertSame(
             '$cfg: 2 pass-through hops across 2 classes (terminal: truncated)',
+            (new FindingMessage())->describe($finding),
+        );
+    }
+
+    public function testHopClauseSplitsWhenSubjectHopsPresent(): void
+    {
+        $finding = new Finding('postUrl', 'Demo\A::go', 'Demo\B::sink', TerminalKind::Used, 3, 2, [], 2, [], []);
+
+        self::assertSame(
+            '3 pass-through hops (1 ride-along, 2 subject) across 2 classes',
+            (new FindingMessage())->hopClause($finding),
+        );
+    }
+
+    public function testHopClauseUnchangedWithoutSubjectHops(): void
+    {
+        $finding = new Finding('p', 'Demo\A::go', 'Demo\B::sink', TerminalKind::Used, 1, 0, [], 1, [], []);
+
+        self::assertSame('1 pass-through hop across 1 class', (new FindingMessage())->hopClause($finding));
+    }
+
+    public function testDescribeCarriesTheSplitClause(): void
+    {
+        $finding = new Finding('postUrl', 'Demo\A::go', 'Demo\B::sink', TerminalKind::Used, 3, 2, [], 2, [], []);
+
+        self::assertSame(
+            '$postUrl: 3 pass-through hops (1 ride-along, 2 subject) across 2 classes (terminal: Demo\B::sink [used])',
             (new FindingMessage())->describe($finding),
         );
     }

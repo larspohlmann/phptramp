@@ -204,6 +204,24 @@ final class ConfigLoaderTest extends TestCase
         self::assertSame(2, $options->warnLimit);
     }
 
+    public function testSubjectLimitKey(): void
+    {
+        $this->writeConfig('phptramp.json', '{"subjectLimit": 9}');
+
+        $options = (new ConfigLoader())->load($this->directory);
+
+        self::assertSame(9, $options->subjectLimit);
+    }
+
+    public function testSubjectLimitUnsetStaysNull(): void
+    {
+        $this->writeConfig('phptramp.json', '{"limit": 5}');
+
+        $options = (new ConfigLoader())->load($this->directory);
+
+        self::assertNull($options->subjectLimit);
+    }
+
     public function testCacheKeyIsMapped(): void
     {
         $this->writeConfig('phptramp.json', '{"cache": "build/tramp-cache"}');

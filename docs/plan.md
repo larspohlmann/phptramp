@@ -139,6 +139,11 @@ implementation. Every bullet is a fixture.
    findings whose chain ends in a given `TerminalKind`; it filters, it does not
    re-score. `0` on either threshold disables that tier. Classes traversed is
    supplementary output, never the primary threshold, but can gate via `--min-classes`.
+   **Amended (issue #29):** `--limit` and `--warn-limit` compare against the chain's
+   *ride-along* hops (rule 12); the total is judged by `--subject-limit` (default
+   `max(8, lowest enabled limit + 1)`, `0` = off, warning only; an explicit value at or
+   below the lowest enabled limit is an error). Fixtures: `subject-chain-below-subject-limit`,
+   `subject-chain-hits-subject-limit`, `mixed-chain`.
 5. **Call resolution (v0.1):** plain functions, `self::`/`static::`/`ClassName::`
    statics, `$this->m()`, calls on values with a single declared class type (params,
    typed properties, `new X`), constructors, trait methods (through `use`), named
@@ -166,6 +171,16 @@ implementation. Every bullet is a fixture.
 11. **Suppression:** `#[TrampIgnore]` attribute (on method or parameter) and
     `// phptramp-ignore` line comment; a chain is suppressed if any hop is suppressed.
     Stale suppressions and stale baseline entries are reported (Phase 5 — shipped).
+12. **Hop kind (issue #29):** every scoring hop is *subject* or *ride-along*. Subject iff
+    (a) the forwarded parameter is the node's first declared parameter (a variadic first
+    parameter counts) and (b) **every** forwarding call site of it keeps the callee's result
+    (the call is not a bare expression statement; inside `return`, assignment, argument,
+    operand, chain, `new` all keep it). A forward whose value ends up only in a `throw`
+    (`throw new X($p)`) is not kept. Unlisted edge cases (`echo`, `??`, property assignment,
+    nested calls) count as kept — the conservative side. Any other hop is ride-along. A
+    `parent::` delegator has no kind. Misjudging a hop as subject only delays its report
+    (subject limit), never drops it. Fixtures: `mixed-chain`, `ride-along-not-first-param`,
+    `throw-is-not-kept`, `relay-discards-result`, `subject-mixed-forward-sites`.
 
 ---
 

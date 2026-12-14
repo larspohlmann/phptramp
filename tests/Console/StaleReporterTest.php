@@ -78,6 +78,6 @@ final class StaleReporterTest extends TestCase
             new Hop($terminal ?? 'Demo\T::t', null, 'src/Terminal.php', 3, null),
         ];
 
-        return new Finding($param, $origin, $terminal, TerminalKind::Used, 1, $chain, 2, [], []);
+        return new Finding($param, $origin, $terminal, TerminalKind::Used, 1, 0, $chain, 2, [], []);
     }
 }

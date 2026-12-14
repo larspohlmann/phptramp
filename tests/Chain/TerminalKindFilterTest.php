@@ -48,6 +48,6 @@ final class TerminalKindFilterTest extends TestCase
     {
         $chain = [new Hop('Demo\A::go', 'Demo\A', '/repo/src/Demo.php', 1, 2)];
 
-        return new Finding('config', 'Demo\A::go', null, $kind, 1, $chain, 1, [], []);
+        return new Finding('config', 'Demo\A::go', null, $kind, 1, 0, $chain, 1, [], []);
     }
 }

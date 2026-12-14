@@ -153,6 +153,19 @@ final class SummaryReporterTest extends TestCase
         ?string $terminal,
         TerminalKind $terminalKind,
     ): Finding {
-        return new Finding($param, $origin, $terminal, $terminalKind, $hops, [], $hops + 1, [], []);
+        return new Finding($param, $origin, $terminal, $terminalKind, $hops, 0, [], $hops + 1, [], []);
+    }
+
+    public function testAtOrOverTheLimitCountsRideAlongHopsOnly(): void
+    {
+        $subjectHeavy = new Finding('a', 'Demo\A::go', null, TerminalKind::External, 4, 3, [], 5, [], []);
+        $rideAlong = new Finding('b', 'Demo\B::go', null, TerminalKind::External, 4, 1, [], 5, [], []);
+
+        $output = (new SummaryReporter(new Thresholds(3, null)))->render([$subjectHeavy, $rideAlong]);
+
+        self::assertStringContainsString(
+            '2 chains total; 1 at or over the limit (limit: 3 hops).',
+            $output,
+        );
     }
 }

@@ -27,6 +27,7 @@ final class PrettyReporter implements Reporter
     private const DIVIDER_WIDTH = 64;
 
     private readonly Pluralizer $pluralizer;
+    private readonly FindingMessage $message;
 
     public function __construct(
         private readonly Thresholds $thresholds,
@@ -35,6 +36,7 @@ final class PrettyReporter implements Reporter
         private readonly Styler $styler,
     ) {
         $this->pluralizer = new Pluralizer();
+        $this->message = new FindingMessage();
     }
 
     /**
@@ -205,6 +207,9 @@ final class PrettyReporter implements Reporter
         if ($hop->viaParent) {
             $parts[] = $this->styler->terminalKind('(parent)');
         }
+        if ($hop->subject) {
+            $parts[] = $this->styler->terminalKind('(subject)');
+        }
         if ($hop->changed) {
             $parts[] = $this->styler->annotation('*YOURS*');
         }
@@ -296,9 +301,7 @@ final class PrettyReporter implements Reporter
         $styledKeyword = $this->styler->severity($keyword, $severity);
         $styledParam = $this->styler->param($finding->param);
 
-        return $styledKeyword . '  $' . $styledParam . ': '
-            . $finding->hops . ' pass-through ' . $this->pluralizer->of($finding->hops, 'hop')
-            . ' across ' . $finding->classes . ' ' . $this->pluralizer->of($finding->classes, 'class', 'classes');
+        return $styledKeyword . '  $' . $styledParam . ': ' . $this->message->hopClause($finding);
     }
 
     /**
@@ -310,7 +313,7 @@ final class PrettyReporter implements Reporter
     private function summary(array $reportable): string
     {
         $count = count($reportable);
-        if ($this->thresholds->warnLimit === null) {
+        if (! $this->thresholds->hasWarnTier()) {
             return $this->styler->summary(
                 $count . ' ' . $this->pluralizer->of($count, 'finding') . ' (' . $this->limitClause() . ').',
             );
@@ -329,16 +332,6 @@ final class PrettyReporter implements Reporter
 
     private function limitClause(): string
     {
-        $clause = 'limit: ' . $this->thresholds->limit . ' ' . $this->pluralizer->of($this->thresholds->limit, 'hop');
-        if ($this->thresholds->warnLimit !== null) {
-            $clause .= ', warn-limit: ' . $this->thresholds->warnLimit
-                . ' ' . $this->pluralizer->of($this->thresholds->warnLimit, 'hop');
-        }
-        if ($this->thresholds->minClasses > 0) {
-            $clause .= ', min-classes: ' . $this->thresholds->minClasses
-                . ' ' . $this->pluralizer->of($this->thresholds->minClasses, 'class', 'classes');
-        }
-
-        return $clause;
+        return (new LimitClause($this->thresholds))->describe();
     }
 }

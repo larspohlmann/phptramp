@@ -152,6 +152,22 @@ final class FileIndexCacheTest extends TestCase
         self::assertNull($cache->get($file));
     }
 
+    public function testEntryFromPreviousFormatIsAMiss(): void
+    {
+        $directory = $this->cacheDirectory();
+        $cache = new FileIndexCache($directory);
+        $file = $this->sourceFile(self::SAMPLE);
+        $cache->put($file, (new FileIndexer())->index($file));
+
+        $entryPath = $directory . '/' . sha1(realpath($file)) . '.cache';
+        $payload = unserialize((string) file_get_contents($entryPath));
+        self::assertIsArray($payload);
+        $payload['format'] = 3;
+        file_put_contents($entryPath, serialize($payload));
+
+        self::assertNull($cache->get($file));
+    }
+
     public function testPutIntoReadOnlyDirectoryDoesNotThrow(): void
     {
         $directory = $this->cacheDirectory();

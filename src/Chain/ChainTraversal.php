@@ -125,6 +125,7 @@ final class ChainTraversal
                 false,
                 $param->name,
                 $this->isParentDelegation($forward),
+                $param->delegatesAsSubject() && ! $this->isParentDelegation($forward),
             );
             $advanced = $chain->append($hop, $this->traceLine($method->fqmn, $forward, $resolution), $key);
             $this->follow($resolution, $advanced);
@@ -238,60 +239,20 @@ final class ChainTraversal
     {
         $fullChain = $terminal->hop === null ? $chain->hops : [...$chain->hops, $terminal->hop];
 
+        $score = ChainScore::of($chain->hops, $fullChain);
+
         $this->findings[] = new Finding(
             $chain->originParam,
             $chain->hops[0]->fqmn,
             $terminal->fqmn,
             $terminal->kind,
-            $this->scoredHops($chain->hops),
+            $score->hops,
+            $score->subjectHops,
             $fullChain,
-            $this->distinctClasses($fullChain),
+            $score->classes,
             $terminal->notes,
             $chain->trace,
         );
-    }
-
-    /**
-     * The hop score: forwarding nodes that handed the value to a collaborator.
-     * `parent::` delegators stay in the rendered chain but never score — they
-     * are the same object as the node they delegate into.
-     *
-     * @param list<Hop> $hops
-     */
-    private function scoredHops(array $hops): int
-    {
-        $scored = 0;
-        foreach ($hops as $hop) {
-            if (! $hop->viaParent) {
-                $scored++;
-            }
-        }
-
-        return $scored;
-    }
-
-    /**
-     * The class count: distinct declaring classes the value visited. A
-     * `parent::` delegator is skipped because the base it delegates into is the
-     * same object and stands in for it — but only when that base is actually in
-     * the chain. A chain ending at a delegator (its base is outside the index,
-     * e.g. `extends \RuntimeException`) has nothing downstream to represent it,
-     * so its class counts; the value really did cross into it.
-     *
-     * @param list<Hop> $chain
-     */
-    private function distinctClasses(array $chain): int
-    {
-        $classes = [];
-        $lastIndex = count($chain) - 1;
-        foreach ($chain as $index => $hop) {
-            if ($hop->class === null || ($hop->viaParent && $index !== $lastIndex)) {
-                continue;
-            }
-            $classes[$hop->class] = true;
-        }
-
-        return count($classes);
     }
 
     private function traceLine(string $callerFqmn, ForwardSite $forward, Resolution $resolution): string

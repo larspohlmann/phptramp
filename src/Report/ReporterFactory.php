@@ -13,9 +13,8 @@ final class ReporterFactory
     {
     }
 
-    public function create(Options $options, Styler $styler): Reporter
+    public function create(Options $options, Thresholds $thresholds, Styler $styler): Reporter
     {
-        $thresholds = new Thresholds($options->limit, $options->warnLimit, $options->minClasses);
         $paths = new Paths($this->workingDirectory);
 
         return match ($options->format) {

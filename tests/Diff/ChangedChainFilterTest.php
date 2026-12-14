@@ -31,6 +31,7 @@ final class ChangedChainFilterTest extends TestCase
             'Demo\C::sink',
             TerminalKind::Used,
             2,
+            0,
             $chain,
             3,
             ['a note'],

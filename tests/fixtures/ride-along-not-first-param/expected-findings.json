@@ -1,0 +1,23 @@
+{
+    "limit": 2,
+    "warnLimit": null,
+    "subjectLimit": 8,
+    "minClasses": 0,
+    "findings": [
+        {
+            "param": "options",
+            "severity": "error",
+            "origin": "Demo\\RequestSender::send",
+            "terminal": "Demo\\EgressOptions::merge",
+            "terminalKind": "used",
+            "hops": 2,
+            "classes": 3,
+            "chain": [
+                {"method": "Demo\\RequestSender::send", "role": "origin", "file": "src/Demo.php", "line": 7, "forwardLine": 9},
+                {"method": "Demo\\FailoverSender::send", "role": "hop", "file": "src/Demo.php", "line": 15, "forwardLine": 17},
+                {"method": "Demo\\EgressOptions::merge", "role": "terminal", "file": "src/Demo.php", "line": 23, "forwardLine": null}
+            ],
+            "notes": []
+        }
+    ]
+}

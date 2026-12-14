@@ -24,4 +24,20 @@ final class ParamInfo
         public readonly bool $storedOnly = false,
     ) {
     }
+
+    /** The method works on this value: it is the first parameter and every forward keeps the callee's result. */
+    public function delegatesAsSubject(): bool
+    {
+        if ($this->position !== 0 || $this->forwards === []) {
+            return false;
+        }
+
+        foreach ($this->forwards as $forward) {
+            if (! $forward->keepsResult) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 }

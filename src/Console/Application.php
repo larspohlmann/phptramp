@@ -173,13 +173,19 @@ final class Application
     private function analyze(Options $options): int
     {
         try {
-            $thresholds = new Thresholds($options->limit, $options->warnLimit, $options->minClasses);
+            $thresholds = new Thresholds(
+                $options->limit,
+                $options->warnLimit,
+                $options->minClasses,
+                $options->subjectLimit,
+            );
             $terminalFilter = TerminalKindFilter::fromNames($options->excludeTerminals);
             $baselineFilter = new BaselineFilter();
             $baseline = $this->consumeBaseline($options, $baselineFilter);
             $index = $this->buildIndex($options);
             $reporter = (new ReporterFactory($this->workingDirectory()))->create(
                 $this->downgradedOptions($options),
+                $thresholds,
                 ColorPolicy::from(
                     $options->colorMode,
                     stream_isatty($this->stdout),
@@ -436,7 +442,8 @@ final class Application
 
             Reporting:
               --limit <n>               Fail on chains with >= n pass-through hops (default: 6)
-              --warn-limit <n>          Warn (do not fail CI) on chains with >= n hops (default: 4; 0 = off)
+              --warn-limit <n>          Warn (do not fail CI) on chains with >= n ride-along hops (default: 4; 0 = off; --subject-limit still warns)
+              --subject-limit <n>       Warn on chains with >= n hops counting subject hops (default: max(8, lowest enabled limit + 1); 0 = off)
               --min-classes <n>         Only report chains traversing >= n distinct classes (default: 0 = off)
               --format <fmt>            text|pretty|json|github|checkstyle|sarif|summary (default: pretty on TTY, text otherwise)
               --color <mode>            always|auto|never (default: auto; honors NO_COLOR in auto mode)

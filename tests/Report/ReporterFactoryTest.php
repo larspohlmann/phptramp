@@ -10,7 +10,9 @@ use PhpTramp\Chain\TerminalKind;
 use PhpTramp\Console\InvalidArgsException;
 use PhpTramp\Console\Options;
 use PhpTramp\Report\NullStyler;
+use PhpTramp\Report\Reporter;
 use PhpTramp\Report\ReporterFactory;
+use PhpTramp\Report\Thresholds;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -34,45 +36,61 @@ final class ReporterFactoryTest extends TestCase
             new Hop('Demo\C::sink', 'Demo\C', 'src/C.php', 13, null),
         ];
 
-        return [new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, $chain, 2, [], [])];
+        return [new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, 0, $chain, 2, [], [])];
+    }
+
+    private function createReporter(Options $options, ?Thresholds $thresholds = null): Reporter
+    {
+        $thresholds ??= new Thresholds(
+            $options->limit,
+            $options->warnLimit,
+            $options->minClasses,
+            $options->subjectLimit,
+        );
+
+        return (new ReporterFactory('/not/matching'))->create($options, $thresholds, new NullStyler());
+    }
+
+    public function testExplicitSubjectLimitReachesTheReporter(): void
+    {
+        $options = new Options(format: 'json', limit: 6, warnLimit: 4);
+
+        $rendered = $this->createReporter($options, new Thresholds(6, 4, 0, 5))->render([]);
+
+        self::assertStringContainsString('"subjectLimit": 5', $rendered);
     }
 
     public function testGithubFormatRoutesToGithubReporter(): void
     {
-        $factory = new ReporterFactory('/not/matching');
-        $reporter = $factory->create(new Options(format: 'github', limit: 2, warnLimit: 0), new NullStyler());
+        $reporter = $this->createReporter(new Options(format: 'github', limit: 2, warnLimit: 0));
 
         self::assertStringContainsString('::error', $reporter->render($this->qualifyingFinding()));
     }
 
     public function testCheckstyleFormatRoutesToCheckstyleReporter(): void
     {
-        $factory = new ReporterFactory('/not/matching');
-        $reporter = $factory->create(new Options(format: 'checkstyle', limit: 2, warnLimit: 0), new NullStyler());
+        $reporter = $this->createReporter(new Options(format: 'checkstyle', limit: 2, warnLimit: 0));
 
         self::assertStringContainsString('<checkstyle', $reporter->render($this->qualifyingFinding()));
     }
 
     public function testSarifFormatRoutesToSarifReporter(): void
     {
-        $factory = new ReporterFactory('/not/matching');
-        $reporter = $factory->create(new Options(format: 'sarif', limit: 2, warnLimit: 0), new NullStyler());
+        $reporter = $this->createReporter(new Options(format: 'sarif', limit: 2, warnLimit: 0));
 
         self::assertStringContainsString('"phptramp.trampData"', $reporter->render($this->qualifyingFinding()));
     }
 
     public function testSummaryFormatRoutesToSummaryReporter(): void
     {
-        $factory = new ReporterFactory('/not/matching');
-        $reporter = $factory->create(new Options(format: 'summary', limit: 2, warnLimit: 0), new NullStyler());
+        $reporter = $this->createReporter(new Options(format: 'summary', limit: 2, warnLimit: 0));
 
         self::assertStringContainsString('at or over the limit', $reporter->render($this->qualifyingFinding()));
     }
 
     public function testPrettyFormatRoutesToPrettyReporter(): void
     {
-        $factory = new ReporterFactory('/not/matching');
-        $reporter = $factory->create(new Options(format: 'pretty', limit: 2, warnLimit: 0), new NullStyler());
+        $reporter = $this->createReporter(new Options(format: 'pretty', limit: 2, warnLimit: 0));
 
         self::assertStringContainsString('FINDING', $reporter->render($this->qualifyingFinding()));
     }
@@ -84,11 +102,10 @@ final class ReporterFactoryTest extends TestCase
      */
     public function testUnroutableFormatThrows(): void
     {
-        $factory = new ReporterFactory('/not/matching');
 
         $this->expectException(InvalidArgsException::class);
         $this->expectExceptionMessage("format 'xml' is not implemented yet.");
 
-        $factory->create(new Options(format: 'xml'), new NullStyler());
+        $this->createReporter(new Options(format: 'xml'));
     }
 }

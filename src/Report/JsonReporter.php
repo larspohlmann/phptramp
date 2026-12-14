@@ -8,7 +8,7 @@ use PhpTramp\Chain\Finding;
 use PhpTramp\Chain\Hop;
 
 /**
- * Renders findings as a single JSON document: `{limit, warnLimit, findings}`.
+ * Renders findings as a single JSON document: `{limit, warnLimit, subjectLimit, minClasses, findings}`.
  * Consumed by tooling (CI annotations, dashboards), so the shape is pinned —
  * see docs/plan.md — and covered byte-for-byte by JsonReporterTest.
  */
@@ -32,6 +32,7 @@ final class JsonReporter implements Reporter
         $document = [
             'limit' => $this->thresholds->limit,
             'warnLimit' => $this->thresholds->warnLimit,
+            'subjectLimit' => $this->thresholds->subjectLimit,
             'minClasses' => $this->thresholds->minClasses,
             'findings' => $this->findingDocuments($findings),
         ];
@@ -69,10 +70,26 @@ final class JsonReporter implements Reporter
             'terminal' => $finding->terminal,
             'terminalKind' => $finding->terminalKind->value,
             'hops' => $finding->hops,
+            ...$this->hopSplitDocument($finding),
             'classes' => $finding->classes,
             'chain' => $this->chainDocument($finding),
             'notes' => $finding->notes,
         ];
+    }
+
+    /**
+     * Emitted only for findings with subject hops, so every other finding
+     * serializes exactly as it did before the split existed.
+     *
+     * @return array<string, int>
+     */
+    private function hopSplitDocument(Finding $finding): array
+    {
+        if ($finding->subjectHops === 0) {
+            return [];
+        }
+
+        return ['rideAlongHops' => $finding->rideAlongHops(), 'subjectHops' => $finding->subjectHops];
     }
 
     /**
@@ -84,7 +101,14 @@ final class JsonReporter implements Reporter
 
         $chain = [];
         foreach ($finding->chain as $index => $hop) {
-            $chain[] = $this->hopDocument($hop, $index, $index === $terminalIndex);
+            $isTerminal = $index === $terminalIndex;
+            $document = $this->hopDocument($hop, $index, $isTerminal);
+            // `kind` and `viaParent` never share a node, so appending keeps
+            // the pinned key order.
+            if ($finding->subjectHops > 0 && ! $isTerminal && ! $hop->viaParent) {
+                $document['kind'] = $hop->subject ? 'subject' : 'ride-along';
+            }
+            $chain[] = $document;
         }
 
         return $chain;

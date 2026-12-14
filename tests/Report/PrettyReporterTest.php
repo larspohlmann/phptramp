@@ -43,7 +43,7 @@ final class PrettyReporterTest extends TestCase
             new NullStyler(),
         );
 
-        self::assertSame("No tramp data found (limit: 3 hops).\n", $reporter->render([]));
+        self::assertSame("No tramp data found (limit: 3 hops, subject-limit: 8 hops).\n", $reporter->render([]));
     }
 
     public function testRendersSingleFindingWithFileHeaderAndDividerAndSummary(): void
@@ -61,6 +61,7 @@ final class PrettyReporterTest extends TestCase
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -78,7 +79,7 @@ FINDING  $config: 3 pass-through hops across 4 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 3 hops).
+1 finding (1 error, 0 warnings; limit: 3 hops, subject-limit: 8 hops).
 
 TXT;
 
@@ -100,7 +101,7 @@ TXT;
             new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
             new Hop('Demo\B::step', 'Demo\B', 'src/B.php', 9, null),
         ];
-        $finding = new Finding('cfg', 'Demo\A::go', 'Demo\B::step', TerminalKind::Used, 1, $chain, 2, [], []);
+        $finding = new Finding('cfg', 'Demo\A::go', 'Demo\B::step', TerminalKind::Used, 1, 0, $chain, 2, [], []);
 
         $expected = <<<'TXT'
 src/A.php
@@ -111,7 +112,7 @@ WARNING  $cfg: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (0 errors, 1 warning; limit: 3 hops, warn-limit: 1 hop).
+1 finding (0 errors, 1 warning; limit: 3 hops, warn-limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -140,6 +141,7 @@ TXT;
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -157,7 +159,7 @@ FINDING  $config: 3 pass-through hops across 4 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 3 hops).
+1 finding (1 error, 0 warnings; limit: 3 hops, subject-limit: 8 hops).
 
 TXT;
 
@@ -186,6 +188,7 @@ TXT;
             'Demo\Mailer::send',
             TerminalKind::Stored,
             1,
+            0,
             $chain,
             2,
             [],
@@ -202,7 +205,7 @@ FINDING  $config: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 1 hop).
+1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -236,6 +239,7 @@ TXT;
             'Demo\Mailer::send',
             TerminalKind::Stored,
             1,
+            0,
             $chain,
             2,
             [],
@@ -252,7 +256,7 @@ TXT;
 
 \e[2m----------------------------------------------------------------\e[0m
 
-\e[1m1 finding (limit: 1 hop).\e[0m
+\e[1m1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).\e[0m
 
 TXT;
 
@@ -285,6 +289,7 @@ TXT;
             'Demo\Mailer::send',
             TerminalKind::Stored,
             1,
+            0,
             $chain,
             2,
             [],
@@ -305,7 +310,7 @@ TXT;
 
 \e[2m----------------------------------------------------------------\e[0m
 
-\e[1m1 finding (limit: 1 hop).\e[0m
+\e[1m1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).\e[0m
 
 TXT;
 
@@ -331,6 +336,7 @@ TXT;
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/Demo.php', 5, 7),
                 new Hop('Demo\B::sink', 'Demo\B', 'src/Demo.php', 9, null),
@@ -345,6 +351,7 @@ TXT;
             'Demo\D::end',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\C::run', 'Demo\C', 'src/Demo.php', 12, 14),
                 new Hop('Demo\D::end', 'Demo\D', 'src/Demo.php', 16, null),
@@ -359,6 +366,7 @@ TXT;
             'Demo\Y::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\X::go', 'Demo\X', 'src/Other.php', 5, 7),
                 new Hop('Demo\Y::sink', 'Demo\Y', 'src/Other.php', 9, null),
@@ -389,7 +397,7 @@ FINDING  $flag: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-3 findings (limit: 1 hop).
+3 findings (3 errors, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -417,6 +425,7 @@ TXT;
             null,
             TerminalKind::Truncated,
             2,
+            0,
             $chain,
             2,
             ['truncated: 2 implementations'],
@@ -433,7 +442,7 @@ FINDING  $cfg: 2 pass-through hops across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 2 hops).
+1 finding (1 error, 0 warnings; limit: 2 hops, subject-limit: 8 hops).
 
 TXT;
 
@@ -460,6 +469,7 @@ TXT;
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             $chain,
             2,
             [],
@@ -477,7 +487,7 @@ FINDING  $cfg: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 1 hop).
+1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -503,6 +513,7 @@ TXT;
             'Demo\D::sink',
             TerminalKind::Used,
             3,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
                 new Hop('Demo\B::step', 'Demo\B', 'src/A.php', 9, 11),
@@ -519,6 +530,7 @@ TXT;
             'Demo\C::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, 7),
                 new Hop('Demo\C::sink', 'Demo\C', 'src/A.php', 13, null),
@@ -543,7 +555,7 @@ WARNING  $b: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-2 findings (1 error, 1 warning; limit: 3 hops, warn-limit: 1 hop).
+2 findings (1 error, 1 warning; limit: 3 hops, warn-limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -573,6 +585,7 @@ TXT;
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\A::go', 'Demo\A', 'src/A.php', 5, null),
                 new Hop('Demo\B::sink', 'Demo\B', 'src/A.php', 20, null),
@@ -587,6 +600,7 @@ TXT;
             'Demo\D::end',
             TerminalKind::Used,
             1,
+            0,
             [
                 new Hop('Demo\C::run', 'Demo\C', 'src/A.php', 10, null),
                 new Hop('Demo\D::end', 'Demo\D', 'src/A.php', 15, null),
@@ -609,7 +623,7 @@ FINDING  $b: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-2 findings (limit: 1 hop).
+2 findings (2 errors, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -641,6 +655,7 @@ TXT;
             'Demo\B::sink',
             TerminalKind::Used,
             1,
+            0,
             $chain,
             2,
             [],
@@ -656,7 +671,7 @@ FINDING  $cfg: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 1 hop).
+1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -691,6 +706,7 @@ TXT;
             'Demo\Mailer::__construct',
             TerminalKind::Stored,
             3,
+            0,
             $chain,
             4,
             [],
@@ -708,7 +724,7 @@ TXT;
 
 \e[2m----------------------------------------------------------------\e[0m
 
-\e[1m1 finding (limit: 3 hops).\e[0m
+\e[1m1 finding (1 error, 0 warnings; limit: 3 hops, subject-limit: 8 hops).\e[0m
 
 TXT;
 
@@ -720,5 +736,85 @@ TXT;
         );
 
         self::assertSame($expected, $reporter->render([$finding]));
+    }
+
+    public function testSubjectHopsSplitHeaderAnnotateHopsAndShowSubjectLimit(): void
+    {
+        $chain = [
+            new Hop('Demo\Controller::handle', 'Demo\Controller', 'src/Demo.php', 12, 14, false, 'postUrl'),
+            new Hop('Demo\ServiceA::process', 'Demo\ServiceA', 'src/Demo.php', 18, 20, false, 'postUrl', false, true),
+            new Hop('Demo\ServiceB::run', 'Demo\ServiceB', 'src/Demo.php', 24, 26, false, 'postUrl', false, true),
+            new Hop('Demo\Mailer::send', 'Demo\Mailer', 'src/Demo.php', 32, null, false, 'postUrl'),
+        ];
+        $finding = new Finding(
+            'postUrl',
+            'Demo\Controller::handle',
+            'Demo\Mailer::send',
+            TerminalKind::Used,
+            3,
+            2,
+            $chain,
+            2,
+            [],
+            [],
+        );
+
+        $expected = <<<'TXT'
+src/Demo.php
+
+WARNING  $postUrl: 3 pass-through hops (1 ride-along, 2 subject) across 2 classes
+  origin    Demo\Controller::handle($postUrl)  src/Demo.php:12→14
+  hop 2     Demo\ServiceA::process($postUrl)   src/Demo.php:18→20  (subject)
+  hop 3     Demo\ServiceB::run($postUrl)       src/Demo.php:24→26  (subject)
+  terminal  Demo\Mailer::send($postUrl)        src/Demo.php:32  (used)
+
+----------------------------------------------------------------
+
+1 finding (0 errors, 1 warning; limit: 0 hops, subject-limit: 3 hops).
+
+TXT;
+
+        $reporter = new PrettyReporter(
+            new Thresholds(0, null, 0, 3),
+            new Paths('/nonexistent-root'),
+            false,
+            new NullStyler(),
+        );
+
+        self::assertSame($expected, $reporter->render([$finding]));
+    }
+
+    public function testAnsiStylerRoutesSubjectAnnotationLikeParent(): void
+    {
+        $chain = [
+            new Hop('Demo\Controller::handle', 'Demo\Controller', 'src/Demo.php', 12, 14, false, 'postUrl'),
+            new Hop('Demo\ServiceA::process', 'Demo\ServiceA', 'src/Demo.php', 18, 20, false, 'postUrl', false, true),
+            new Hop('Demo\ServiceB::run', 'Demo\ServiceB', 'src/Demo.php', 24, 26, false, 'postUrl', false, true),
+            new Hop('Demo\Mailer::send', 'Demo\Mailer', 'src/Demo.php', 32, null, false, 'postUrl'),
+        ];
+        $finding = new Finding(
+            'postUrl',
+            'Demo\Controller::handle',
+            'Demo\Mailer::send',
+            TerminalKind::Used,
+            3,
+            2,
+            $chain,
+            2,
+            [],
+            [],
+        );
+
+        $reporter = new PrettyReporter(
+            new Thresholds(0, null, 0, 3),
+            new Paths('/nonexistent-root'),
+            false,
+            new AnsiStyler(),
+        );
+
+        self::assertStringContainsString(
+            "src/Demo.php:18→20\e[0m  \e[2;32m(subject)\e[0m\n",
+            $reporter->render([$finding]),
+        );
     }
 }

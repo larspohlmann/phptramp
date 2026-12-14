@@ -33,6 +33,22 @@ final class FindingTest extends TestCase
         );
     }
 
+    public function testRideAlongHopsIsTotalMinusSubject(): void
+    {
+        $finding = $this->finding(TerminalKind::Used, ['Demo\A::go', 'Demo\B::step', 'Demo\C::sink']);
+
+        self::assertSame(2, $finding->hops);
+        self::assertSame(1, $finding->subjectHops);
+        self::assertSame(1, $finding->rideAlongHops());
+    }
+
+    public function testWithChainKeepsSubjectHops(): void
+    {
+        $finding = $this->finding(TerminalKind::Used, ['Demo\A::go', 'Demo\B::step', 'Demo\C::sink']);
+
+        self::assertSame(1, $finding->withChain($finding->chain)->subjectHops);
+    }
+
     /**
      * @param list<string> $fqmns
      */
@@ -43,6 +59,6 @@ final class FindingTest extends TestCase
             $fqmns,
         );
 
-        return new Finding('config', $fqmns[0], null, $kind, count($chain), $chain, 1, [], []);
+        return new Finding('config', $fqmns[0], null, $kind, count($chain) - 1, 1, $chain, 1, [], []);
     }
 }

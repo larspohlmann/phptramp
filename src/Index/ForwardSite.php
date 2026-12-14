@@ -14,6 +14,8 @@ final class ForwardSite
         /** Positional index (int) or named-argument key (string) of the forward. */
         public readonly int|string $argKey,
         public readonly int $line,
+        /** The call's value is consumed (not a bare statement, not thrown away by a throw). */
+        public readonly bool $keepsResult,
     ) {
     }
 }
