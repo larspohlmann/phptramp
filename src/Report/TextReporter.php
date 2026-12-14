@@ -227,7 +227,7 @@ final class TextReporter implements Reporter
     private function summary(array $reportable): string
     {
         $count = count($reportable);
-        if ($this->thresholds->warnLimit === null) {
+        if (! $this->thresholds->hasWarnTier()) {
             return $count . ' ' . $this->pluralizer->of($count, 'finding') . ' (' . $this->limitClause() . ').';
         }
 

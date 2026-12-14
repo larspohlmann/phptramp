@@ -79,7 +79,7 @@ FINDING  $config: 3 pass-through hops across 4 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 3 hops, subject-limit: 8 hops).
+1 finding (1 error, 0 warnings; limit: 3 hops, subject-limit: 8 hops).
 
 TXT;
 
@@ -159,7 +159,7 @@ FINDING  $config: 3 pass-through hops across 4 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 3 hops, subject-limit: 8 hops).
+1 finding (1 error, 0 warnings; limit: 3 hops, subject-limit: 8 hops).
 
 TXT;
 
@@ -205,7 +205,7 @@ FINDING  $config: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 1 hop, subject-limit: 8 hops).
+1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -256,7 +256,7 @@ TXT;
 
 \e[2m----------------------------------------------------------------\e[0m
 
-\e[1m1 finding (limit: 1 hop, subject-limit: 8 hops).\e[0m
+\e[1m1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).\e[0m
 
 TXT;
 
@@ -310,7 +310,7 @@ TXT;
 
 \e[2m----------------------------------------------------------------\e[0m
 
-\e[1m1 finding (limit: 1 hop, subject-limit: 8 hops).\e[0m
+\e[1m1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).\e[0m
 
 TXT;
 
@@ -397,7 +397,7 @@ FINDING  $flag: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-3 findings (limit: 1 hop, subject-limit: 8 hops).
+3 findings (3 errors, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -442,7 +442,7 @@ FINDING  $cfg: 2 pass-through hops across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 2 hops, subject-limit: 8 hops).
+1 finding (1 error, 0 warnings; limit: 2 hops, subject-limit: 8 hops).
 
 TXT;
 
@@ -487,7 +487,7 @@ FINDING  $cfg: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 1 hop, subject-limit: 8 hops).
+1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -623,7 +623,7 @@ FINDING  $b: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-2 findings (limit: 1 hop, subject-limit: 8 hops).
+2 findings (2 errors, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -671,7 +671,7 @@ FINDING  $cfg: 1 pass-through hop across 2 classes
 
 ----------------------------------------------------------------
 
-1 finding (limit: 1 hop, subject-limit: 8 hops).
+1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
 TXT;
 
@@ -724,7 +724,7 @@ TXT;
 
 \e[2m----------------------------------------------------------------\e[0m
 
-\e[1m1 finding (limit: 3 hops, subject-limit: 8 hops).\e[0m
+\e[1m1 finding (1 error, 0 warnings; limit: 3 hops, subject-limit: 8 hops).\e[0m
 
 TXT;
 
@@ -770,7 +770,7 @@ WARNING  $postUrl: 3 pass-through hops (1 ride-along, 2 subject) across 2 classe
 
 ----------------------------------------------------------------
 
-1 finding (limit: 0 hops, subject-limit: 3 hops).
+1 finding (0 errors, 1 warning; limit: 0 hops, subject-limit: 3 hops).
 
 TXT;
 

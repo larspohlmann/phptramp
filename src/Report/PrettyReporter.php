@@ -313,7 +313,7 @@ final class PrettyReporter implements Reporter
     private function summary(array $reportable): string
     {
         $count = count($reportable);
-        if ($this->thresholds->warnLimit === null) {
+        if (! $this->thresholds->hasWarnTier()) {
             return $this->styler->summary(
                 $count . ' ' . $this->pluralizer->of($count, 'finding') . ' (' . $this->limitClause() . ').',
             );

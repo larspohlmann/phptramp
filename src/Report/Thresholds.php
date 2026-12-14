@@ -77,6 +77,12 @@ final class Thresholds
         return null;
     }
 
+    /** Whether any tier reports a finding as a warning (ride-along or subject). */
+    public function hasWarnTier(): bool
+    {
+        return $this->warnLimit !== null || $this->subjectLimit !== null;
+    }
+
     /** The lowest enabled ride-along tier, which the subject tier must sit above. */
     private function rideAlongBar(): ?int
     {

@@ -32,7 +32,7 @@ final class OptionsTest extends TestCase
 
     /**
      * Every constructor argument is seeded to a non-default value so a
-     * forgotten one in withFormat()'s hand-restated 22-parameter call is
+     * forgotten one in withFormat()'s hand-restated 23-parameter call is
      * caught: reverting the format-only change must reproduce $options
      * exactly, which only holds if every other field survived the round trip.
      */
@@ -61,6 +61,7 @@ final class OptionsTest extends TestCase
             excludeTerminals: ['stored'],
             noCache: true,
             cacheDir: 'build/cache',
+            subjectLimit: 9,
         );
 
         $downgraded = $options->withFormat('text');

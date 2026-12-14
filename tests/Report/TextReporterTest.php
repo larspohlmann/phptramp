@@ -42,7 +42,7 @@ final class TextReporterTest extends TestCase
               hop 3     Demo\ServiceB::run($config)        src/Demo.php:24→26
               terminal  Demo\Mailer::__construct($config)  src/Demo.php:32  (stored)
 
-            1 finding (limit: 3 hops, subject-limit: 8 hops).
+            1 finding (1 error, 0 warnings; limit: 3 hops, subject-limit: 8 hops).
 
             TXT;
 
@@ -79,7 +79,7 @@ final class TextReporterTest extends TestCase
               hop 3     Demo\ServiceB::run($config)        src/Demo.php:24→26
               terminal  Demo\Mailer::__construct($config)  src/Demo.php:32  (stored)
 
-            1 finding (limit: 3 hops, subject-limit: 8 hops).
+            1 finding (1 error, 0 warnings; limit: 3 hops, subject-limit: 8 hops).
 
             TXT;
 
@@ -114,7 +114,7 @@ final class TextReporterTest extends TestCase
               hop 2     Demo\Base::__construct($config)  src/Demo.php:11→13
               terminal  Demo\Mailer::send($config)       src/Demo.php:29  (stored)
 
-            1 finding (limit: 1 hop, subject-limit: 8 hops).
+            1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
             TXT;
 
@@ -148,7 +148,7 @@ final class TextReporterTest extends TestCase
               hop 2     Demo\B::step($cfg)  src/B.php:9→11
               note      truncated: 2 implementations
 
-            1 finding (limit: 2 hops, subject-limit: 8 hops).
+            1 finding (1 error, 0 warnings; limit: 2 hops, subject-limit: 8 hops).
 
             TXT;
 
@@ -170,7 +170,7 @@ final class TextReporterTest extends TestCase
               origin    Demo\A::go($p)    src/A.php:5→7
               terminal  Demo\A::sink($p)  src/A.php:9  (used)
 
-            1 finding (limit: 1 hop, subject-limit: 8 hops).
+            1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
             TXT;
 
@@ -195,7 +195,7 @@ final class TextReporterTest extends TestCase
               explain:
                 Demo\A::go: method:step -> Demo\B::step
 
-            1 finding (limit: 1 hop, subject-limit: 8 hops).
+            1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops).
 
             TXT;
 
@@ -293,7 +293,7 @@ final class TextReporterTest extends TestCase
               origin    Demo\A::go($p)    src/A.php:5→7
               terminal  Demo\A::sink($p)  src/A.php:9  (used)
 
-            1 finding (limit: 1 hop, subject-limit: 8 hops, min-classes: 1 class).
+            1 finding (1 error, 0 warnings; limit: 1 hop, subject-limit: 8 hops, min-classes: 1 class).
 
             TXT;
 
@@ -402,7 +402,7 @@ final class TextReporterTest extends TestCase
               hop 3     Demo\ServiceB::run($postUrl)       src/Demo.php:24→26  (subject)
               terminal  Demo\Mailer::send($postUrl)        src/Demo.php:32  (used)
 
-            1 finding (limit: 0 hops, subject-limit: 3 hops).
+            1 finding (0 errors, 1 warning; limit: 0 hops, subject-limit: 3 hops).
 
             TXT;
 

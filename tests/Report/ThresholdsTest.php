@@ -203,6 +203,21 @@ final class ThresholdsTest extends TestCase
         self::assertNull($thresholds->severityOf($this->findingWithSubjectHops(9, 9, 2)));
     }
 
+    public function testHasWarnTierWhenOnlyTheRideAlongWarnLimitIsSet(): void
+    {
+        self::assertTrue((new Thresholds(6, 4, 0, 0))->hasWarnTier());
+    }
+
+    public function testHasWarnTierWhenOnlyTheSubjectTierIsEnabled(): void
+    {
+        self::assertTrue((new Thresholds(6, 0, 0, 9))->hasWarnTier());
+    }
+
+    public function testHasNoWarnTierWhenBothWarnTiersAreOff(): void
+    {
+        self::assertFalse((new Thresholds(6, 0, 0, 0))->hasWarnTier());
+    }
+
     private function findingWithHops(int $hops): Finding
     {
         return new Finding('p', 'Demo\A::go', 'Demo\A::sink', TerminalKind::Used, $hops, 0, [], 1, [], []);

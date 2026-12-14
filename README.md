@@ -103,7 +103,7 @@ phptramp [options]
   --files <a,b,c>           Comma-separated list of files
   --limit <n>               Fail on chains with >= n pass-through hops (default: 6)
   --warn-limit <n>          Warn (do not fail CI) on chains with >= n hops (default: 4; 0 = off)
-  --subject-limit <n>       Warn on chains with >= n hops counting subject hops (default: max(8, warn-limit + 1); 0 = off)
+  --subject-limit <n>       Warn on chains with >= n hops counting subject hops (default: max(8, lowest enabled limit + 1); 0 = off)
   --min-classes <n>         Only report chains traversing >= n distinct classes (default: 0 = off)
   --format <fmt>            text|pretty|json|github|checkstyle|sarif|summary (default: pretty on TTY, text otherwise)
   --color <mode>            always|auto|never (default: auto; honors NO_COLOR in auto mode)
@@ -182,8 +182,9 @@ count falls in `[warn-limit, limit)` render at `severity: "warning"` (`WARNING` 
 run — only chains at or over `--limit` set exit code `1`. Useful for tightening a hop
 budget gradually: warn today, promote to a hard failure once the codebase is clean.
 
-`0` disables the warn tier entirely (no warnings emitted); `--limit 0` likewise disables
-the fail tier, leaving only warnings. `--min-classes <n>` is a complementary filter:
+`0` disables the ride-along warn tier; the subject tier (`--subject-limit`) still warns
+unless it is set to `0` too. `--limit 0` likewise disables the fail tier, leaving only
+warnings. `--min-classes <n>` is a complementary filter:
 it suppresses any chain traversing fewer than `n` distinct classes regardless of
 severity, so you can scope a noisy warn tier to genuinely wide chains.
 
