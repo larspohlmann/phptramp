@@ -185,6 +185,7 @@ final class Application
             $index = $this->buildIndex($options);
             $reporter = (new ReporterFactory($this->workingDirectory()))->create(
                 $this->downgradedOptions($options),
+                $thresholds,
                 ColorPolicy::from(
                     $options->colorMode,
                     stream_isatty($this->stdout),

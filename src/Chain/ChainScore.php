@@ -24,7 +24,7 @@ final class ChainScore
      */
     public static function of(array $hops, array $fullChain): self
     {
-        $scoring = array_values(array_filter($hops, static fn (Hop $hop): bool => ! $hop->viaParent));
+        $scoring = array_filter($hops, static fn (Hop $hop): bool => ! $hop->viaParent);
 
         return new self(
             count($scoring),
@@ -51,7 +51,7 @@ final class ChainScore
             if ($hop->class === null || ($hop->viaParent && $index !== $lastIndex)) {
                 continue;
             }
-            $classes[$hop->class] = true;
+            $classes[$hop->class] = $hop->class;
         }
 
         return count($classes);

@@ -31,7 +31,7 @@ final class Hop
          */
         public readonly bool $viaParent = false,
         /**
-         * Whether this node works on the value as its subject — it returns what
+         * Whether this node works on the value as its subject — it keeps what
          * its callee makes of it — rather than merely carrying it along.
          */
         public readonly bool $subject = false,
