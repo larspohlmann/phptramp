@@ -37,6 +37,16 @@ final class ReporterFactoryTest extends TestCase
         return [new Finding('p', 'Demo\A::go', 'Demo\C::sink', TerminalKind::Used, 2, 0, $chain, 2, [], [])];
     }
 
+    public function testExplicitSubjectLimitReachesTheReporter(): void
+    {
+        $factory = new ReporterFactory('/not/matching');
+        $options = new Options(format: 'json', limit: 6, warnLimit: 4, subjectLimit: 5);
+
+        $rendered = $factory->create($options, new NullStyler())->render([]);
+
+        self::assertStringContainsString('"subjectLimit": 5', $rendered);
+    }
+
     public function testGithubFormatRoutesToGithubReporter(): void
     {
         $factory = new ReporterFactory('/not/matching');
