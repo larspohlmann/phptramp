@@ -172,7 +172,12 @@ final class ForwardCollector extends NodeVisitorAbstract
             return null;
         }
 
-        return new ForwardSite($callee, $this->argKey($arg, $call), $var->getStartLine());
+        return new ForwardSite(
+            $callee,
+            $this->argKey($arg, $call),
+            $var->getStartLine(),
+            ResultUse::isKept($call),
+        );
     }
 
     private function calleeRef(CallLike $call): ?CalleeRef

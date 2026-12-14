@@ -502,4 +502,68 @@ final class UsageClassifierTest extends TestCase
             $this->classify('if ($x) { if ($y) { a($p); } else { b($p); } } else { c($p); }')['p']->fate,
         );
     }
+
+    public function testReturnedForwardIsSubject(): void
+    {
+        self::assertTrue($this->classify('return other($p);')['p']->delegatesAsSubject());
+    }
+
+    public function testAssignedForwardIsSubject(): void
+    {
+        self::assertTrue($this->classify('$x = other($p); return $x;')['p']->delegatesAsSubject());
+    }
+
+    public function testForwardAsArgumentIsSubject(): void
+    {
+        self::assertTrue($this->classify('return wrap(other($p));')['p']->delegatesAsSubject());
+    }
+
+    public function testForwardInsideNewIsSubject(): void
+    {
+        self::assertTrue($this->classify('return new Box(other($p));')['p']->delegatesAsSubject());
+    }
+
+    public function testMethodChainOnForwardIsSubject(): void
+    {
+        self::assertTrue($this->classify('return other($p)->go();')['p']->delegatesAsSubject());
+    }
+
+    public function testBareStatementForwardIsNotSubject(): void
+    {
+        $p = $this->classify('other($p);')['p'];
+        self::assertFalse($p->forwards[0]->keepsResult);
+        self::assertFalse($p->delegatesAsSubject());
+    }
+
+    public function testThrownForwardIsNotSubject(): void
+    {
+        $p = $this->classify('throw new Oops($p);')['p'];
+        self::assertFalse($p->forwards[0]->keepsResult);
+        self::assertFalse($p->delegatesAsSubject());
+    }
+
+    public function testThrowWrappingForwardIsNotSubject(): void
+    {
+        $p = $this->classify('throw self::wrap($p);')['p'];
+        self::assertFalse($p->forwards[0]->keepsResult);
+        self::assertFalse($p->delegatesAsSubject());
+    }
+
+    public function testSecondParameterIsNotSubject(): void
+    {
+        $p = $this->classify('return other($p);', 'Cfg $a, Cfg $p')['p'];
+        self::assertTrue($p->forwards[0]->keepsResult);
+        self::assertFalse($p->delegatesAsSubject());
+    }
+
+    public function testVariadicFirstParameterIsSubject(): void
+    {
+        self::assertTrue($this->classify('return other(...$p);', 'Cfg ...$p')['p']->delegatesAsSubject());
+    }
+
+    public function testMixedForwardSitesAreNotSubject(): void
+    {
+        $p = $this->classify('if ($c) { return a($p); } else { b($p); } return null;', 'Cfg $p, bool $c')['p'];
+        self::assertFalse($p->delegatesAsSubject());
+    }
 }

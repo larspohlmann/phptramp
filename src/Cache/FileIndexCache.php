@@ -34,7 +34,7 @@ final class FileIndexCache
      * an entry is only ever allowed to be a miss, never a stale result. A
      * cached entry written under an older format is silently ignored.
      */
-    private const FORMAT = 3;
+    private const FORMAT = 4;
 
     /** Directory permission mode for lazily-created cache directories. */
     private const DIRECTORY_MODE = 0o755;
