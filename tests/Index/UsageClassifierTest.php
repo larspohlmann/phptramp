@@ -566,4 +566,18 @@ final class UsageClassifierTest extends TestCase
         $p = $this->classify('if ($c) { return a($p); } else { b($p); } return null;', 'Cfg $p, bool $c')['p'];
         self::assertFalse($p->delegatesAsSubject());
     }
+
+    public function testForwardNestedInThrownArgumentIsNotSubject(): void
+    {
+        $p = $this->classify('throw new Oops(format($p));')['p'];
+        self::assertFalse($p->forwards[0]->keepsResult);
+        self::assertFalse($p->delegatesAsSubject());
+    }
+
+    public function testForwardNestedInThrownArrayIsNotSubject(): void
+    {
+        $p = $this->classify('throw new Oops([f($p)]);')['p'];
+        self::assertFalse($p->forwards[0]->keepsResult);
+        self::assertFalse($p->delegatesAsSubject());
+    }
 }

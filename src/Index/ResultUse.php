@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace PhpTramp\Index;
 
-use PhpParser\Node\Expr;
+use PhpParser\Node;
 use PhpParser\Node\Expr\CallLike;
 use PhpParser\Node\Expr\Throw_;
+use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
 
 /**
@@ -27,7 +28,8 @@ final class ResultUse
             return false;
         }
 
-        while ($ancestor instanceof Expr) {
+        // Arg and ArrayItem are not Expr, so only a Stmt ends the walk.
+        while ($ancestor instanceof Node && ! $ancestor instanceof Stmt) {
             if ($ancestor instanceof Throw_) {
                 return false;
             }
